@@ -1,0 +1,13 @@
+---
+title: devsheets gets a review step for nightly fixes
+publishDate: 2026-11-27
+draft: false
+tags: [devlog, agents, agent-workflow]
+project: devsheets
+---
+
+The [DevSheets](/projects/devsheets) nightly validation now applies fixes to the development database, with a snapshot saved before each change. I can review the differences, restore the previous version, or approve a sheet for publication.
+
+I tested it on MongoDB: nine fixes applied, and a full database comparison confirmed that only the intended items changed. Restoring brought the sheet back to its original state.
+
+There's also a development-only review page showing unpublished changes and the reasoning behind them. The nightly job can prepare corrections, but publishing to the live site still needs my approval.
