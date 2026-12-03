@@ -1,0 +1,15 @@
+---
+title: trav fleet gets a control panels page
+publishDate: 2026-12-01
+draft: false
+tags: [devlog, nodejs]
+project: trav-fleet
+---
+
+I added a Control panels page to [Trav Fleet](/projects/trav-fleet), bringing twelve homelab admin interfaces into one place.
+
+The links are grouped into infrastructure and services, with a machine filter to narrow the list. The page works even when Fleet's monitoring feeds are unavailable because it doesn't depend on them.
+
+I kept this simple: a checked-in list of links without another background poller. Fleet already handles monitoring elsewhere. This page gets me to the right interface.
+
+It's merged and deployed, with desktop, mobile and keyboard checks completed.
