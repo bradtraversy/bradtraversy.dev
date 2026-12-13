@@ -1,0 +1,24 @@
+---
+title: cheaper code reviews in a more expensive build
+publishDate: 2026-12-11
+draft: false
+tags: [devlog, agent-workflow]
+project: ai-blueprint
+---
+
+I wanted to know how much AI Blueprint spends asking a second agent to review
+code. I tried giving the reviewer a short checklist in place of the full audit
+instructions, then ran the same five-feature build with and without the change.
+
+The baseline averaged about 610,000 tokens per review. The experiment averaged
+470,000. At the rates I used for the comparison, that took a review from about
+$0.64 to $0.48.
+
+The whole build went the other way. The baseline came in at an estimated
+$23.24 and stopped with the fifth feature unfinished. The experimental run
+finished all five, including a fifth review, for $25.81. It also passed 39 of
+40 hidden checks, up from 37.
+
+I'd keep the shorter checklist in the experiment on the strength of the review
+numbers. I'd want another pair of runs that finish the same work before
+calling it a saving on the build.
