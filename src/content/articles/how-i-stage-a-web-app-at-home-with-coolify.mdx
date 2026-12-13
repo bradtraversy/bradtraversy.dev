@@ -1,0 +1,38 @@
+---
+title: How I stage a web app at home with Coolify
+dek: How a verified merge reaches my private staging server, and how I checked that Rehearsium kept its recordings after a redeploy.
+publishDate: 2026-12-13
+draft: false
+tags: [docker, homelab]
+relatedProjects: [rehearsium]
+---
+
+The first time I deployed Rehearsium to my rack, I had two conversations with it. Then I ran the deployment again. When the new container came up, both conversations were still there. Getting the home page to load was the easy part. The second deploy told me I could keep using the thing while I built it.
+
+Rehearsium is a web app I built to practice a podcast appearance or a job interview out loud. It uses the microphone for the conversation. When I save a rehearsal, the app keeps the recording and analyzes it in the background. Running it on my development machine works fine while I'm changing code. When I want to practice, I'd rather open a bookmark than find the right checkout and restart a dev server. That's the job I gave staging.
+
+## What happens after a merge
+
+I keep one private copy of the app in Coolify, which runs on a server in my homelab. A feature branch still gets the usual checks. When I merge it into main, GitHub Actions runs the checks on the merged commit. A second workflow can then ask Coolify to deploy it.
+
+There's a small detail in that handoff I like. Before asking for a deploy, the workflow checks whether the commit it just verified is still the newest one on main. If another merge has landed, it leaves that one to its own run. I also leave Coolify's automatic Git deploy turned off for this app. Otherwise I'd have two things trying to decide when a build is ready.
+
+Coolify builds from the project's Dockerfile. The resulting image includes the built server and FFmpeg, which the analysis job uses to process audio. The app's credentials go into its staging environment at runtime. I can rebuild the same image without putting a key or a saved conversation into it.
+
+## Checking the API through the staging address
+
+I open staging over Tailscale, the private network I use to reach my machines. Nginx Proxy Manager takes the HTTPS request and sends it to the app container. That's what lets me bookmark one address even as Coolify replaces the container underneath it. Tailscale sponsored the rack tour where I showed this setup.
+
+Originally, Rehearsium's API accepted requests only for localhost. For staging, I added one allowed hostname. That introduced a failure I wanted the deployment check to catch. The start page can load perfectly well even when the API refuses requests from the browser.
+
+So the workflow asks the analysis endpoint for a deliberately invalid conversation ID. The expected answer is HTTP 400. That response tells me the request reached the app and got far enough for it to inspect the ID. A 403 sends me back to the proxy's access rules and the app's hostname check. Either can refuse the request. I can run that test on every deploy without starting a paid voice session. I still need a real conversation to check the microphone and audio processing.
+
+## Give the recordings somewhere to live
+
+Docker gives a new container its own writable filesystem. If I'd left the recordings there, replacing the container would have left the new app looking at an empty folder. I mounted a named Docker volume at the directory where Rehearsium saves conversations. Both the old and new containers can use the same stored files, and the app's non-root user has permission to write there.
+
+That's why I did the second deploy. Two saved conversations gave me something recognizable to look for afterward. It was a quick test of the directory I'd mounted and the user I'd chosen to run the app. It says nothing about recovering from a failed disk. That takes a backup and a restore test of its own. [How Docker volumes store data](https://docs.docker.com/engine/storage/volumes/)
+
+For an app of your own, pick one thing a user creates and walk it through a deployment. Save it, replace the running app, then open it again from the browser. A green deployment tells you the new version is running. Opening that saved item checks whether someone can pick up where they left off.
+
+[Rehearsium project page](https://bradtraversy.dev/projects/rehearsium) · [The first staging deploy](https://bradtraversy.dev/devlog/2026-11-30-rehearsium-private-staging)
