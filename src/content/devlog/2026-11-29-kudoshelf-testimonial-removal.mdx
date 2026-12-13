@@ -1,0 +1,19 @@
+---
+title: taking back a kudoshelf testimonial
+publishDate: 2026-11-29
+draft: false
+tags: [devlog, decision]
+---
+
+I built Kudoshelf so someone can [ask a customer for a testimonial](/devlog/2026-11-25-kudoshelf-email-requests).
+I also wanted the person who wrote it to have a way to take it back.
+
+A contributor who supplies an email address can get a private removal link.
+Opening the link shows a confirmation page. Pressing the button hides the
+testimonial and emails the owner. The owner can delete it, but the dashboard
+won't let them approve it again.
+
+The case I wanted checked was what happens if the owner clicks approve at
+the same moment the contributor clicks remove. An independent reviewer ran
+those two actions together 30 times. The testimonial ended up hidden every
+time.

@@ -1,0 +1,22 @@
+---
+title: the heading that held up an angular cheat sheet
+publishDate: 2026-12-08
+draft: false
+tags: [devlog, decision]
+project: devsheets
+---
+
+I published corrections to the Astro and Bootstrap 5 cheat sheets after a
+reviewer checked the exact revisions that would go live. The Angular sheet
+had 25 item fixes in the working copy and one heading still under review.
+
+The heading started with “Signal Outputs.” In Angular, calling `output()`
+gives you an `OutputEmitterRef` that you can call `.emit()` on. Putting it
+under “Signal Outputs” alongside `linkedSignal` made it sound like the two
+exposed the same API. Someone skimming the sheet could pick up that idea
+without reading a line of the example.
+
+The nightly publisher can apply reviewed corrections to example text, but
+changing a title takes a separate editorial pass. I kept Angular in draft
+that day and checked that the Astro and Bootstrap corrections were visible
+on their public pages.

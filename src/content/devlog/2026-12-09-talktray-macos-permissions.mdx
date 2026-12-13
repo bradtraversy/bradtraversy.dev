@@ -1,0 +1,20 @@
+---
+title: why talktray kept losing its macos permission
+publishDate: 2026-12-09
+draft: false
+tags: [devlog, tauri]
+---
+
+I kept granting [TalkTray](/tools/talktray) Accessibility permission on my Mac.
+It could hear “hey Claude,” open Claude, and press the voice button. Then I'd
+rebuild TalkTray and have to go back into System Settings.
+
+The clue was in the signature. Each ad-hoc build had a different signing
+identity, so macOS saw a different app asking to control that button. I signed
+TalkTray with my Developer ID and a fixed bundle identifier so macOS could
+recognize it across rebuilds.
+
+That let me finish a check I'd left open in the [previous devlog](/devlog/2026-11-25-talktray-starts-voice).
+I started with only TalkTray running and tried “hey Claude,” “hey Codex,” and
+“hey Grok.” Each phrase opened its app and started a voice conversation.
+Grok Bot took about eleven seconds and needed a second press from TalkTray.
