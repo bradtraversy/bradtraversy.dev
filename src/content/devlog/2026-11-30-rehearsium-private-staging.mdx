@@ -1,0 +1,21 @@
+---
+title: rehearsium gets a private staging build
+publishDate: 2026-11-30
+draft: false
+tags: [devlog, docker]
+project: rehearsium
+---
+
+I moved [Rehearsium](/projects/rehearsium), my app for practicing conversations
+out loud, onto a private staging server. That gives me a place to try a podcast
+interview or a casual conversation in the browser without starting a development
+server first.
+
+The part I wanted to check was what happened to a saved rehearsal when I
+deployed again. Coolify replaces the app container on each deploy, so I gave
+the conversation files their own Docker volume. I had two conversations on
+staging, saved them, and ran the deployment again. Both were still there when
+the new container came up.
+
+Staging now updates after a merge to main passes its checks. I can keep those
+same rehearsals around while I test changes to recording and analysis.

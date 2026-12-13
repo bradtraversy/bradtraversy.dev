@@ -1,0 +1,43 @@
+---
+name: Rehearsium
+tagline: rehearse a podcast appearance, job interview, or first conversation out loud
+description: |
+  Practice with an AI partner that gives you time to think. Afterward, review each
+  answer to see where you paused, how fast you spoke, and which filler words you used.
+status: local
+badge: Private staging
+stack: [TanStack Start, React, TypeScript, OpenAI Realtime, FFmpeg]
+heroImage: ./rehearsium-hero.webp
+heroImageAlt: Rehearsium's scenario picker with Podcast guest selected alongside Job interview and Casual conversation
+publishDate: 2026-12-13
+featured: false
+---
+
+[Public access coming soon](#public-access)
+
+## what it does
+
+Pick a scenario and give your partner a little context. For a job interview,
+that's the role you're applying for. For a podcast, it's the kind of show
+you're going on. Your partner stays in character while you talk. When you
+save a rehearsal, you can review the transcript of each answer and see where
+you paused or used filler words.
+
+## why i built it
+
+Sometimes I pause halfway through an answer because I'm looking for the next
+word. If the interviewer takes that as a cue to jump in, I never get to
+practice finishing the thought. Rehearsium lets me give myself a longer pause
+or press a key when I'm ready to hand the conversation back.
+
+## how it's built
+
+The browser handles the microphone and the live voice conversation through
+WebRTC and OpenAI Realtime. After a session, a background job lines up the
+transcript with the recording. The results page shows the pauses and filler
+words alongside the answer they came from.
+
+## public access
+
+I'm testing Rehearsium on private staging. Sign-in and per-user practice
+limits are the next steps before I open it to other people.
