@@ -1,0 +1,22 @@
+---
+title: how i got “hey kyle” to start claude
+publishDate: 2026-12-18
+draft: false
+tags: [devlog, tauri]
+---
+
+I changed Claude's wake phrase to “hey Kyle” while [TalkTray](/tools/talktray)
+was running on my Mac. About a second after I stopped typing, it was
+listening for the new phrase. I said it out loud and Claude's voice mode
+started. I tried “hey Travis” for Grok Bot and got it to start twice.
+
+Each assistant now has its own wake phrase and sensitivity setting. If I
+keep having to repeat myself with one of them, I can move it from Balanced
+to Eager and leave the others alone. If it wakes up too easily, there's
+a Strict setting.
+
+The tricky part was figuring out which phrases to let people save.
+TalkTray checks that the model knows every character you typed. It also
+checks the alternate spellings I use to help it hear certain names.
+Try assigning “hey Grock” to Claude and it'll tell you that phrase
+already starts Grok Bot.

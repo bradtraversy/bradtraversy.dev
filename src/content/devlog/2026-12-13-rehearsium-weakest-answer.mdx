@@ -1,0 +1,26 @@
+---
+title: rehearsium picked my weakest answer and checked every box
+publishDate: 2026-12-13
+draft: false
+tags: [devlog, typescript]
+project: rehearsium
+---
+
+I can look at a transcript in [Rehearsium](/projects/rehearsium) and see
+exactly how long I paused. I also want to know if I ever got around to
+answering the question.
+
+I added three checks for each kind of conversation. For a job interview,
+did I answer what the interviewer asked, get to the point in the first
+couple of sentences, and give a specific example from my own experience?
+
+The model picks the weakest answer and explains why. Rehearsium checks
+each quote against the transcript and drops any it can't find.
+
+I tested it on two saved casual conversations. All seven quotes matched.
+It picked a weakest answer both times. It also said yes to all 21 checks,
+even when its own feedback said I'd missed a point.
+
+I changed the prompt to ask the model to make the checks agree with its
+feedback. I still need to see whether that helps. For now, I'd read the
+note next to the answer before putting much stock in those checkmarks.
