@@ -1,0 +1,25 @@
+---
+title: updating claude and codex across my machines
+publishDate: 2026-12-15
+draft: false
+tags: [devlog, nodejs]
+project: trav-fleet
+---
+
+I had Codex installed on Linux and [Trav Fleet](/projects/trav-fleet) couldn't
+find it. I was looking for `/opt/codex-desktop`. The package I needed to
+check was called `chatgpt`.
+
+I added Claude Desktop and Codex Desktop to Fleet's Software updates
+page. The Linux side uses apt. On the Mac, Fleet downloads the app,
+checks its version and signing identity, quits the running copy, swaps
+in the new one and opens it again.
+
+I ran the update scripts Fleet generates. Codex took 19 seconds on the
+Mac, including the restart. On Linux, each app took 12 seconds. That
+left me with everything up to date and no update left to try through
+the dashboard.
+
+Windows is read-only for now. Over SSH, Windows would unpack the new
+version but fail to register it for the user, even with the app closed.
+I'm fine with Fleet telling me when I need to go update it myself.

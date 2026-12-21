@@ -1,0 +1,49 @@
+---
+name: Channelworthy
+tagline: sort through sponsorship pitches and track the deals you take on
+description: |
+  Forward a pitch and see what the brand wants, what they're offering, and
+  which questions to ask before you say yes. Follow each deal from the
+  first reply to the last invoice.
+status: beta
+badge: Invite only
+url: https://channelworthy.com
+stack: [Next.js, TypeScript, PostgreSQL, Prisma, pg-boss, Tailwind CSS]
+heroImage: ./channelworthy-hero.webp
+heroImageAlt: Channelworthy recommending a reply to a sample pitch, with the offer and dates highlighted in the email
+publishDate: 2026-12-19
+featured: false
+---
+
+## what it does
+
+Forward a sponsorship email, paste it in, or upload the email file.
+Channelworthy checks who sent it, compares the offer with your rates,
+and suggests whether to reply, ask for details, or pass. It highlights the
+exact words in the email that each offer detail came from.
+
+If you take the deal, you can keep the email thread, video deadlines,
+approvals, and invoices together. You decide what to send.
+
+## why i built it
+
+I can get two emails from the same company that need completely different
+answers. One is a pitch for a new video. The other is approval for a video
+I'm already working on. I want the first one in a list of decisions I need
+to make. The second one should go straight to the deal.
+
+## how it's built
+
+I built the app with Next.js and TypeScript. A separate worker uses
+pg-boss to pick up jobs from PostgreSQL. It sorts the mail, pulls out
+the terms, and checks the sender against public sources.
+
+I went with forwarding so I could choose which emails the app gets
+without giving it read access to my inbox.
+
+## what's next
+
+Channelworthy is invite-only for now. In the meantime, try the
+**Ask for details** example on the homepage. The offer beats the
+creator's rate, but the brand wants a December video and the creator
+already agreed to keep competitors out until January.
