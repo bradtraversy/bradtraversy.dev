@@ -20,6 +20,7 @@ export default defineConfig({
     '/projects/ai-skills-directory': '/projects/skillpass',
     '/projects/mission-control': '/projects/trav-fleet',
     '/devlog/2026-09-23-ctxscope-agent-context': '/tools/agent-context-monitor',
+    '/tools/typesmith': '/devlog/2026-04-13-typesmith-on-pypi',
   },
   output: 'static',
   adapter: vercel(),
