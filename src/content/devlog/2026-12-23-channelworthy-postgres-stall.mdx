@@ -1,29 +1,31 @@
 ---
-title: how a 12-second postgres stall caused 30 timeouts
+title: why a finished job went back in the queue
 publishDate: 2026-12-23
 draft: false
 tags: [devlog, nodejs, postmortem]
 project: channelworthy
 ---
 
-The part that bothered me about the database timeouts in
-[Channelworthy](/projects/channelworthy) was that a job could finish
-successfully and still go back in the queue.
+A background job in [Channelworthy](/projects/channelworthy) could finish
+all its work and still end up right back in line to do it again.
 
-I use pg-boss to run background jobs. The worker checks 10 queues for
-work, with four pollers per queue. All 40 share a pool of 10 Postgres
-connections. That's usually plenty because a job doesn't need to hold
-on to a connection the whole time it's running.
+Channelworthy helps YouTube creators decide which sponsorship pitches
+to reply to. When you forward an email, one of the jobs that runs in
+the background pulls details like the budget and deadlines out of the
+message.
 
-When the connection to Postgres stalled for 12 seconds in a test, the
-first 10 queries tied up the pool. About 30 more gave up waiting after
-10 seconds. And if a job finished during a stall, it needed a connection
-to tell Postgres it was done. That's how it could end up running again.
+I use Postgres, the app's database, to keep track of which jobs still
+need doing. A job can do most of its work without a database connection.
+It needs one at the very end to say it's done.
 
-I kept the pool at 10 and gave the worker a minute to get a connection.
-The web app still waits 10 seconds. There's somebody sitting there
-waiting for the page to load.
+The job would give up after 10 seconds of waiting for a connection.
+When a job finished during a 14-second interruption,
+there was no record that the job had finished. Back in the queue it went.
 
-The regression test puts a proxy between the worker and Postgres and
-stops traffic for 25 seconds. With the old timeout, the finished job
-went back in the queue. Now it runs once.
+I gave background jobs up to a minute to get a connection. I kept the
+shorter wait for web pages because there's a person waiting on the
+other end.
+
+There's a test now that cuts off access to Postgres for 25 seconds
+while a job is running. When the connection comes back, the job reports
+that it's done. It only runs once.

@@ -1,27 +1,27 @@
 ---
-title: one payment, two ways to count it
+title: how a $1,000 payment could show up as $2,000
 publishDate: 2026-12-23
 draft: false
 tags: [devlog, typescript, react]
 project: channelworthy
 ---
 
-Say I send you an invoice for $1,000 and you pay it. I mark the
-invoice paid in [Channelworthy](/projects/channelworthy) and the
-app asks me to record a payment. What am I going to type in there?
+[Channelworthy](/projects/channelworthy) is an app I'm building to help
+YouTube creators manage sponsorship deals and keep track of what they've
+been paid.
 
-Probably $1,000. Now my earnings say $2,000.
+Say I sent a brand a $1,000 invoice through the app and the money just
+hit my bank account. I move the deal to **Paid**, pick the invoice and
+confirm the money came in. Then I get a blank form asking how much I got
+paid.
 
-The bug was in the last step of moving a deal to **Paid**. Saving the
-invoice payment worked. The deal moved, too. But the dialog stayed
-open, and with no unpaid invoices left, it switched to a blank form
-for recording a separate payment.
+If I type in $1,000 and save it, my earnings for that deal jump to $2,000.
 
-That form exists because you can send an invoice outside Channelworthy
-and still track the money in the app. In this case it looked like the
-next step in a transaction I'd already finished.
+Confirming the invoice had already recorded the payment. The window stayed
+open, though, and now there were no unpaid invoices left. So it showed
+the form I built for people who do their invoicing somewhere else.
 
-Now the dialog closes as soon as the save succeeds. And if I start
-with **Record a payment** while there's an open invoice, the first
-question is **What is this money for?** I can pick the invoice or
-record a separate payment. Neither option is selected for me.
+I fixed it so the window closes as soon as the payment is saved. If I
+start from **Record a payment** instead, the app asks whether the money
+is for an open invoice or something else. If I pick the invoice,
+I can mark it paid without entering the same $1,000 again.
