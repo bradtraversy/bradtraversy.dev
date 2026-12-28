@@ -1,0 +1,25 @@
+---
+title: why watchlamp checks a failing site twice
+publishDate: 2026-12-27
+draft: false
+tags: [devlog, cloudflare, nodejs]
+project: watchlamp
+---
+
+I set up a website check in [Watchlamp](/projects/watchlamp) that I knew
+would fail. The Discord alert told me something I wanted to see before
+I'd trust it to wake me up. Two different locations got a 404.
+
+If my server times out trying to reach your site, the problem could be
+on my end. Retrying from the same machine might just tell me twice that
+I've got a network problem.
+
+So the app makes the first request. If that fails, it asks a Cloudflare
+Worker to try the same URL. Both have to fail before Watchlamp marks the
+site down. If a site was up and I can't get an answer from the Worker
+itself, the check goes to **Unknown** and I hold off on the alert.
+
+You can also tell it which HTTP status to expect. If I'm checking that
+an old URL still returns a 301, I want to catch the day somebody removes
+that redirect. Following it all the way to a page that returns 200 would
+be testing the wrong thing.
