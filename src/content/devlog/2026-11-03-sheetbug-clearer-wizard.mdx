@@ -6,32 +6,28 @@ tags: [devlog, nextjs, react]
 project: sheetbug
 ---
 
-Sheetbug's create-a-sheet wizard had the steps I expected: Design, Slots,
-Settings, Publish. Using it still felt less clear than it should.
+[Sheetbug](/projects/sheetbug) is my app for making sign-up sheets, like a list of
+volunteer shifts people can claim from their phone. Making a sheet takes four
+steps: Design, Slots, Settings, and Publish. Those were the right steps, but it
+was easy to go wrong inside them.
 
-The problem was inside those steps. On the long Slots page, you could type a
-date or slot and click Continue without adding it. That input disappeared.
-The wizard also marked Slots as done with no slots, so you could get all the
-way to Publish before finding out the sheet wasn't ready. The Design step
-had fields but nothing showing what they would look like.
+The worst one was Slots, where you add the dates and spots people can claim. You
+could type one in, click Continue, and lose it, because you hadn't clicked Add
+first. Sheetbug marked the step as done even when it was empty. You'd get all the
+way to Publish before finding out your sheet wasn't ready.
 
-I reworked the flow around smaller, focused forms and previews:
+The Design step had a different problem. It gave you fields to fill in and never
+showed you what they'd look like.
 
-- Design now shows a live preview of the sheet's header.
-- Adding or editing a date or slot happens in a dialog, with an "add another"
-  option for entering several.
-- Slots shows a live sheet preview alongside the editing controls.
-- Continuing without any slots gets a warning, and the step stays incomplete
-  until there's a slot.
+Here's what changed:
 
-The header preview uses the same component as the public sheet. That keeps
-the preview tied to what participants will actually see, rather than a
-separate imitation I have to maintain.
+- You add each date or slot in its own small window, so it's clear when it's saved.
+- If you continue without any slots, you get a warning, and the step isn't marked
+  as done.
+- Design and Slots both show a live preview as you work.
 
-I walked through the new flow at desktop and phone widths before merging it.
-The verification run passed 322 unit and integration tests and 81 browser
-tests, including coverage for the new previews and empty-sheet warning.
+The Design preview uses the same code as the public page, so it matches what
+people will see.
 
-The step names stayed the same. Seeing the sheet take shape, and making each
-add action explicit, did more for clarity than changing the navigation would
-have.
+I never had to rename or reorder the steps. Watching the sheet take shape, and
+knowing when something had been added, was what had been missing.

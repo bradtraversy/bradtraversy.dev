@@ -1,28 +1,24 @@
 ---
-title: watchlamp gets its ping path
+title: watchlamp can tell when a job checks in
 publishDate: 2026-11-10
 draft: false
 tags: [devlog, cloudflare, typescript, prisma]
 project: watchlamp
 ---
 
-[Watchlamp](/projects/watchlamp) can now record a ping and show it in a check's
-history. Accounts and creating the first cron check were already in place;
-this adds the path a scheduled job will call to say it ran.
+If a nightly backup quietly stops running, nothing tells you. The website still
+loads, so everything looks fine until you need the backup.
 
-A Cloudflare Worker sits in front of the app. Locally, I tested it forwarding
-pings with a shared secret, rejecting forged forwarding headers, limiting
-requests, and capping stored messages. The implementation is merged, but
-the Worker isn't deployed to its production domain yet.
+[Watchlamp](/projects/watchlamp) is an app I'm building to catch that. You give it
+a job to watch, and it gives you a URL. The job calls that URL every time it runs.
+If the call doesn't come, something's wrong.
 
-One small trap: Hono runs GET handlers for HEAD requests too. That's useful
-for normal pages, but a HEAD request shouldn't record a successful cron run.
-The ping route now checks the method explicitly.
+The first half now works on my machine. Watchlamp can receive those calls, which
+are known as pings, and show their history.
 
-The history page also needed to handle long, unbroken messages without
-stretching its table across a phone screen. Those little details matter
-when the thing you're displaying is arbitrary job output.
+One bug would've been easy to miss. Browsers and other tools sometimes send a HEAD
+request, which asks about a page without loading it. Hono, the framework I'm
+using, treats those like normal visits. One of them could have been logged as a
+successful backup that never ran, so Watchlamp now ignores them.
 
-The next slice is the alarm evaluator. Recording that a job called home is
-working locally. Deciding that it has gone missing, and eventually notifying
-someone, is still ahead. Watchlamp is in development, not launched.
+Next is the half that matters most: noticing when a ping never arrives.

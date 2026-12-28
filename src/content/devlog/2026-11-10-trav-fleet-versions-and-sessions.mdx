@@ -1,28 +1,28 @@
 ---
-title: trav fleet shows tool versions across my machines
+title: trav fleet compares tool versions across my machines
 publishDate: 2026-11-10
 draft: false
 tags: [devlog, agents, nodejs]
 project: trav-fleet
 ---
 
-[Trav Fleet](/projects/trav-fleet) now shows installed coding-tool versions
-across my machines. I can see where Claude, Codex, Cursor, and Hermes differ
-without opening a terminal on each computer.
+I use AI coding tools on several computers, and they don't all stay on the same
+version. Finding out which one was behind meant opening a terminal on each
+machine.
 
-The useful wrinkle was finding the version without running the tool. Some
-version commands check for updates or ask for keychain access. Fleet reads
-installation metadata instead: package files, app bundles, installer records,
-and the target of a Homebrew cask link. A tool found in an unfamiliar place
-stays visible with an unknown version.
+[Trav Fleet](/projects/trav-fleet) is the private dashboard I built to keep an eye
+on those machines. It now lists the version of Claude, Codex, Cursor, and Hermes
+installed on each one. A version turns amber when another machine has a newer one.
+It only compares my own machines, so if they're all out of date, it can't tell me.
 
-The comparison is between my machines. An amber version means another machine
-has something newer; it doesn't mean Fleet checked the latest public release.
+The simple way to do this is to ask each tool for its version. But with some of
+them, even that makes the tool check for updates or ask for access to the Mac's
+saved passwords. I don't want a dashboard setting that off in the background.
+Fleet reads the files left behind by the installer instead. If it finds a tool but
+can't work out the version, it says so.
 
-This also brought another Mac into the Sessions view. Fleet can now read its
-recent Codex and Claude Desktop chats through the same remote probe path.
-The changes are deployed in my private dashboard.
+Fleet can also show recent AI chats from one more of my Macs.
 
-With [Trav Focus](/projects/trav-focus) handling daily work and Fleet handling
-machines, Mission Control is retired. This is the smaller split I wanted:
-one place for what I need to do, another for what's running.
+With that done, I've retired Mission Control, the older dashboard that tried to
+handle both my daily tasks and my machines. [Trav Focus](/projects/trav-focus) now
+shows what I need to do, and Fleet shows what's running.

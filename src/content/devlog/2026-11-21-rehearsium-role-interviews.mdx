@@ -1,29 +1,27 @@
 ---
-title: rehearsium expands interviews beyond developers
+title: rehearsium interviews aren't just for developers anymore
 publishDate: 2026-11-21
 draft: false
 tags: [devlog, typescript, react]
 project: rehearsium
 ---
 
-Rehearsium is a conversation rehearsal app I'm building. The job interview
-scenario now covers more than developer roles: tech, business and finance,
-healthcare, sales and service, and teaching.
+[Rehearsium](/projects/rehearsium) is an app I'm building for practicing a
+conversation out loud. You pick a situation, like a podcast or a job interview, and
+an AI partner plays the other person.
 
-The start screen opens with empty custom fields rather than an example that
-looks like something you've already entered. Pick a role type to fill in a
-starting point, then choose Mixed, Behavioral, or Role skills as the focus.
-Your edits survive switching between the cards and Custom, and the interview
-remembers its choices separately from the podcast scenario.
+The job interview only made sense for developers. The form opened already filled in
+with a sample developer job, and the practice options assumed a technical role.
+That's no help if you're interviewing for a finance job.
 
-Underneath, the role cards and podcast show types now use the same template
-structure. Each scenario says which text fields a template fills, and the
-validation catches templates that point to fields that don't exist.
+Now you can choose the kind of role: tech, business and finance, healthcare, sales
+and service, or teaching. Each one fills in a starting point for you to edit. You can
+also start from an empty form and describe any job you like.
 
-The change is merged. The 332-test verification passed, and I checked the
-start flow, saved choices, keyboard selection, and narrow layout in the
-browser. The real-microphone check for a business interview focused on role
-skills is still outstanding. I haven't verified that the interviewer stays
-away from software questions in that live conversation yet.
+Then you choose what to practice: questions about how you've handled things in the
+past, questions about the skills for that role, or a mix of both.
+
+I still need to do a full spoken interview for a business role. I want to be sure the
+interviewer doesn't drift back to software questions.
 
 Repo: coming soon. Website: coming soon.
