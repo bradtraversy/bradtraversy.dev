@@ -1,0 +1,27 @@
+---
+title: what happens when a cheat sheet changes during a retry?
+publishDate: 2026-12-28
+draft: false
+tags: [devlog, agents, agent-workflow]
+project: devsheets
+---
+
+A correction can make it into the [DevSheets](/projects/devsheets)
+database and still leave the old example on the public page. If the
+cache refresh fails, the publisher has to try again.
+
+Now say the next editing pass changes that same cheat sheet before
+the retry. Which version did the reviewer approve?
+
+I want the publisher to finish the exact revision that passed review.
+The newer edit has to wait its turn. I tested that with two local
+databases, including a failed cache refresh with a newer draft
+already waiting.
+
+I also got to see a rejection go all the way through the automated
+process. The independent reviewer sent back a tmux revision. It went
+through another correction and review before the publisher put it live.
+
+I capped automatic publishing at three sheets a day. This time it was
+GraphQL, Rust and tmux. The verification step checked all 62
+items across those three public pages against what was supposed to go out.

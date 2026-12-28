@@ -1,58 +1,63 @@
 ---
 name: Watchlamp
-tagline: monitoring for jobs that can fail without anyone noticing
+tagline: monitoring for cron jobs, website uptime, SSL certificates and domains
 description: |
-  a monitoring app in development, starting with cron checks and ping
-  history. website uptime, certificate and domain expiry checks,
-  alerts, and public status pages are planned.
+  Watchlamp catches missed jobs, confirms website failures from a second
+  location and warns me when certificates and domain registrations are
+  about to expire.
 status: alpha
 badge: In Development
 stack: [React, TypeScript, Vite, Hono, Better Auth, Prisma, PostgreSQL, Cloudflare Workers]
 heroImage: ./watchlamp-dashboard.webp
 heroImageAlt: Watchlamp checks dashboard with example jobs grouped by project and showing lit, late, down, paused, and waiting states
 publishDate: 2026-11-11
+updatedDate: 2026-12-28
 featured: false
 ---
 
-Website: coming soon.
-
-*The screenshot shows the current dashboard with demo checks, not production monitoring data.*
-
-## what it does
-
-watchlamp is an app i'm building for knowing when software quietly stops
-working. the first implemented pieces are accounts, creating a cron check,
-and recording pings against that check's url. a check detail page shows
-its ping history.
-
-the ping worker has been built, reviewed, and merged, with its request limits
-and forwarding tested locally. watchlamp isn't publicly launched, and that
-worker hasn't been deployed to its production domain.
-
-website uptime, ssl certificates, domain expiry, alert delivery, and public
-status pages are in the plan. they aren't working features i'm claiming today.
+*The dashboard shows sample cron jobs.*
 
 ## why i built it
 
-a website can look fine while a scheduled job has stopped running. i wanted
-to build around that quiet failure first, then bring the other checks and
-status communication into the same app.
+A website can load just fine the morning after its nightly backup failed.
+I wanted to know about that missing backup before I needed to restore it.
 
-i'm using [ai blueprint](/projects/ai-blueprint) to build it in small slices.
-the first useful path is creating a check and sending it a ping, before
-adding the evaluator that decides when a missing ping means trouble.
+That's where I started with Watchlamp. I give a scheduled job its own
+URL and have it send a ping when it finishes. Watchlamp knows when the
+next ping is due and how much extra time I'm willing to give it. If
+that window passes, I get an alert.
+
+## what it checks
+
+- **Cron jobs.** I can see when each ping came in, which runs were late
+  and when a job recovered.
+- **Websites.** I can specify the HTTP status I expect and see recent
+  response times. If a request fails, Watchlamp
+  [tries again from a second location](/devlog/2026-12-27-watchlamp-second-opinion)
+  before reporting an outage.
+- **SSL certificates.** Watchlamp checks the certificate the server is
+  actually using and warns me before it expires. It also catches problems
+  like a certificate issued for the wrong hostname.
+- **Domains.** Watchlamp asks the registry when a registration expires.
+  [A renewal can be tricky to confirm](/devlog/2026-12-28-watchlamp-expiry-checks),
+  even when the date has moved ahead a year.
+
+## what happens if watchlamp goes down?
+
+I run the app on Railway. A Cloudflare Worker receives the pings, so it can
+[save them during an outage](/devlog/2026-11-24-watchlamp-outage-replay).
+When the app catches up, it uses the time each ping arrived. A backup that
+finished at 2 a.m. still counts as on time if the app comes back at 3.
+
+A separate Worker checks every minute that Watchlamp is still evaluating
+jobs, websites, certificates and domains. If those checks stop running,
+it can reach me on Telegram even when the app itself is down.
 
 ## how it's built
 
-- **react, typescript, and vite** provide the interface.
-- **hono and better auth** handle the api and accounts.
-- **prisma and postgresql** store checks and their ping history.
-- **a cloudflare worker** fronts the ping path, with a shared secret for
-  forwarding to the app, request limits, and a cap on stored message size.
-- **vitest and playwright** cover server behavior and browser flows.
+I built the dashboard with React, TypeScript and Vite. The API uses Hono
+and Better Auth, with Prisma and PostgreSQL for storage. I use Vitest for
+the monitoring rules and Playwright to test the flows in the browser.
 
-## what's next
-
-the alarm evaluator is the next feature. production deployment and the
-remaining monitoring and alerting features follow in later slices. accepting
-a ping is the foundation; noticing that one never arrived is still ahead.
+The monitoring and alerting services are running in production. I'm still
+developing the app, and public status pages are on the list.

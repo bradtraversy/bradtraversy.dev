@@ -1,0 +1,28 @@
+---
+title: the domain got another year. did i renew it?
+publishDate: 2026-12-28
+draft: false
+tags: [devlog, typescript, nodejs]
+project: watchlamp
+---
+
+I added SSL certificate and domain expiration checks to
+[Watchlamp](/projects/watchlamp). I figured the easy part would be
+knowing when to stop sending reminders.
+
+For a certificate, I can connect to the server and read the expiration
+date on the certificate it's actually serving. Once the new one is in
+place, Watchlamp records the renewal in the activity log.
+
+A domain can look renewed while I still owe the registrar money.
+Some registries automatically move the expiration date ahead a year.
+During that grace period I can still lose the domain.
+
+Watchlamp looks up the registration through RDAP, a standard way to
+request domain records from a registry. If the record says it's in that
+auto-renew period, the **Expiring** warning stays up until the registry
+confirms the renewal. That can take 45 days.
+
+There's a limit to what I can check. Some registries leave the expiration
+date out entirely. For those domains the form warns me up front, and
+the result stays **Unknown**.

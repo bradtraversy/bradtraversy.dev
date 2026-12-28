@@ -1,0 +1,27 @@
+---
+title: two empty urls made different notes look identical
+publishDate: 2026-12-27
+draft: false
+tags: [devlog, typescript]
+project: devstash
+---
+
+Say I export a note from [DevStash](/projects/devstash), edit the
+text and import it again. With **Skip duplicates** checked, DevStash
+could quietly skip my changes.
+
+Once the title and type matched, I was checking whether the text
+matched **or** the URLs matched. Neither note had a URL. So that
+second comparison came back true every time.
+
+Links had the same bug in reverse. Two different addresses could
+match because both links had an empty text field.
+
+I changed the import to compare the field that matters for each type.
+For notes that's the text. For links it's the address. For files and
+images it's the file URL. A changed version gets its own entry alongside
+the original.
+
+I tested it with four items in a throwaway account. The changed note
+and link came through and the two exact copies were skipped. I ran the
+same import again and this time it skipped all four.

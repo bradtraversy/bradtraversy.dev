@@ -1,0 +1,22 @@
+---
+title: when should talktray turn on the microphone?
+publishDate: 2026-12-26
+draft: false
+tags: [devlog, tauri]
+---
+
+I could give [TalkTray](/tools/talktray) permission to use my microphone
+and still have no idea which names it was listening for. On a fresh install,
+I wanted to see that list before the mic came on.
+
+The setup window now walks me through Microphone and Accessibility on
+macOS. One lets TalkTray hear a wake phrase. The other lets it press the
+voice button in the app I asked for. Once both are allowed, I can see
+which assistants are on and what to say to each one.
+
+I left one more step in there on purpose. I have to click **Start listening**.
+If I quit halfway through setup, I get the window back next time and the
+microphone stays closed.
+
+I tried it on my Mac and checked the log afterward. The mic opened after
+I finished setup. Then I said “hey Grok” and the voice conversation started.
