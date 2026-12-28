@@ -1,30 +1,24 @@
 ---
-title: ai blueprint loads less in each feature loop
+title: ai blueprint gives the agent less to read
 publishDate: 2026-11-13
 draft: false
 tags: [devlog, agents, agent-workflow, decision]
 project: ai-blueprint
 ---
 
-[AI Blueprint](/projects/ai-blueprint) 1.16.1 is released. This patch trims the
-instructions loaded during an ordinary feature loop without changing what
-the workflow asks the agent to do.
+AI coding agents work from written instructions, and everything they read takes up
+space they could use for your code.
 
-Two references were doing more work than their names suggested. Normal
-completion loaded the full recovery guide just to capture the source tree,
-and implementation loaded the whole Try It Now guide. The smaller references
-now cover what those steps actually need.
+[AI Blueprint](/projects/ai-blueprint) is my workflow for building software with
+those agents one feature at a time. I found two places where it made the agent read
+far more than it needed. To finish a normal feature, it loaded the entire guide for
+recovering from problems, just to record the current state of the code. And while
+building, it loaded the whole guide for writing "Try it now" steps, the short
+instructions that show you how to test what was built.
 
-The other half of the cleanup was deciding what to leave alone. I kept
-Autopilot and Continuous because they stop at different places. Autopilot
-builds one feature and stops for review before completion. Continuous works
-through features and merges each checked result locally. Neither mode's job
-is to push the changes for you.
+Version 1.16.1 gives each of those steps a short guide with only what it needs. The
+agent has less to read, and the workflow itself hasn't changed.
 
-I also left the separate Continuous quality settings and the remaining
-activity tracking in place. Removing a few configuration lines wasn't worth
-spreading another change through the parser, dashboard, commands, and tests.
-
-The release passed the package checks, 223 tests, and CI on Node 22, Node 24,
-and Windows. This closes the slim-down pass. Fewer instructions are useful;
-fewer capabilities aren't automatically an improvement.
+I also looked at two modes that seem alike, to see if one could go. Autopilot builds
+one feature, then stops for your review. Continuous keeps going through the list. I
+kept both, because where the agent stops is the whole difference.

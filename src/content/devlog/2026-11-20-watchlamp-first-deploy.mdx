@@ -1,29 +1,28 @@
 ---
-title: watchlamp reaches its first production deploy
+title: watchlamp is online for the first time
 publishDate: 2026-11-20
 draft: false
 tags: [devlog, cloudflare, nodejs]
 project: watchlamp
 ---
 
-[Watchlamp](/projects/watchlamp) has its first production deployment. The app
-runs on Railway, and a Cloudflare Worker handles incoming pings separately.
-I also checked real sign-ins with GitHub and Google.
+[Watchlamp](/projects/watchlamp) is an app I'm building to tell you when a scheduled
+job, like a nightly backup, quietly stops running. Until now it only ran on my own
+machine, where no real job could reach it.
 
-One deployment detail could have hidden the whole API. Railway's build system
-saw the Vite configuration and treated the repository as a static site. That's
-reasonable for a frontend-only app, but this one needs its Node server too.
-The deployment now starts the application server instead of serving only the
-built frontend.
+It's now online. The app runs on Railway. A small separate program on Cloudflare
+receives the pings, which are the web requests your jobs send to say they ran.
 
-The ping path has its own check: an unknown token through the Worker reaches
-the app and gets its 404, while a request straight to the app is refused.
-That proves the forwarding boundary, not a complete monitoring run. At the
-end of this deploy, creating a real production check and making it light up
-was still on my list.
+One mistake in the setup would've been easy to miss. Watchlamp has two parts: the
+pages you see, and a server behind them that handles accounts and pings. Railway
+noticed the tool I use to build the pages and treated the whole project as a simple
+website with no server. The pages could have loaded while nothing behind them
+worked. Railway now starts the server too.
 
-This is a development milestone, not the public launch. Google sign-in remains
-in testing, and email delivery is still constrained by the provider's sandbox.
-Those are things to finish before inviting people in.
+I also made sure pings can only come in through Cloudflare. If you send one straight
+to the app, it's refused.
+
+Watchlamp isn't open to the public yet. I still need to set up a real check on the
+live site and watch it work, then finish Google sign-in and email.
 
 Repo: coming soon. Website: coming soon.
