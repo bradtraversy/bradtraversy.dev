@@ -1,0 +1,27 @@
+---
+title: one payment, two ways to count it
+publishDate: 2026-12-23
+draft: false
+tags: [devlog, typescript, react]
+project: channelworthy
+---
+
+Say I send you an invoice for $1,000 and you pay it. I mark the
+invoice paid in [Channelworthy](/projects/channelworthy) and the
+app asks me to record a payment. What am I going to type in there?
+
+Probably $1,000. Now my earnings say $2,000.
+
+The bug was in the last step of moving a deal to **Paid**. Saving the
+invoice payment worked. The deal moved, too. But the dialog stayed
+open, and with no unpaid invoices left, it switched to a blank form
+for recording a separate payment.
+
+That form exists because you can send an invoice outside Channelworthy
+and still track the money in the app. In this case it looked like the
+next step in a transaction I'd already finished.
+
+Now the dialog closes as soon as the save succeeds. And if I start
+with **Record a payment** while there's an open invoice, the first
+question is **What is this money for?** I can pick the invoice or
+record a separate payment. Neither option is selected for me.

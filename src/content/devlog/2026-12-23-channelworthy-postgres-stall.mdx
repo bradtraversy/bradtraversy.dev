@@ -1,0 +1,29 @@
+---
+title: how a 12-second postgres stall caused 30 timeouts
+publishDate: 2026-12-23
+draft: false
+tags: [devlog, nodejs, postmortem]
+project: channelworthy
+---
+
+The part that bothered me about the database timeouts in
+[Channelworthy](/projects/channelworthy) was that a job could finish
+successfully and still go back in the queue.
+
+I use pg-boss to run background jobs. The worker checks 10 queues for
+work, with four pollers per queue. All 40 share a pool of 10 Postgres
+connections. That's usually plenty because a job doesn't need to hold
+on to a connection the whole time it's running.
+
+When the connection to Postgres stalled for 12 seconds in a test, the
+first 10 queries tied up the pool. About 30 more gave up waiting after
+10 seconds. And if a job finished during a stall, it needed a connection
+to tell Postgres it was done. That's how it could end up running again.
+
+I kept the pool at 10 and gave the worker a minute to get a connection.
+The web app still waits 10 seconds. There's somebody sitting there
+waiting for the page to load.
+
+The regression test puts a proxy between the worker and Postgres and
+stops traffic for 25 seconds. With the old timeout, the finished job
+went back in the queue. Now it runs once.
