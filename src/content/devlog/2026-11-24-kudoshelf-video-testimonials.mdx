@@ -5,24 +5,26 @@ draft: false
 tags: [devlog, nextjs, typescript]
 ---
 
-Kudoshelf now accepts video testimonials, including recording directly in
-the browser. Cards use a still image until someone presses Play, rather
-than loading every video as the page opens.
+Kudoshelf is an app I'm building that helps businesses collect testimonials and show
+them on their own website. Until now customers could only write one. Now they can
+upload a video, or record one right in the browser.
 
-The awkward part was the difference between a file container and the codecs
-inside it. A video called MP4 isn't a guarantee that a browser can play both
-its picture and its sound. One HEVC sample played audio with no picture in
-Chrome on Linux, so that format is refused. The form offers in-page recording
-as the alternative.
+The hard part was making sure a video plays for everyone who visits the site. Two
+files can both be called MP4 and store the picture in completely different ways. One
+of my test videos played its sound in Chrome on Linux with no picture at all. A
+customer could send one like that, and the business might never know it was broken for
+some visitors.
 
-Browser-recorded WebM needed attention too: the recordings had no duration
-header. Adding the length before upload made the player usable. The file
-checks also had to bound their reads and metadata counts, since an uploaded
-file isn't something the parser can trust.
+Kudoshelf now checks what's inside the file and refuses that format. If your video is
+turned down, you can record one on the page instead.
 
-The feature landed on local main after three review rounds, with 325 unit
-tests and 74 browser tests passing. The playback checks were in Chrome and
-Firefox on Linux. Real Safari, iPhone, Android, and production storage checks
-are still outstanding, so this isn't a claim of verified mobile support.
+Recording had its own problem. Videos made in the browser didn't say how long they
+were, which confused the player. Kudoshelf now adds the length before uploading.
+
+Videos also don't load until someone presses Play, so a page full of them doesn't have
+to download them all at once.
+
+So far I've only tested playback in Chrome and Firefox on Linux. Safari and phones are
+next, and Kudoshelf isn't public yet.
 
 Website: coming soon. Repo: coming soon.

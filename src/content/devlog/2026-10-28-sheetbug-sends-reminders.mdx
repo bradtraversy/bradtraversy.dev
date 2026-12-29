@@ -5,26 +5,18 @@ draft: false
 tags: [devlog, nextjs, prisma]
 ---
 
-Sheetbug is a sign-up sheet app I've been building since October 22. An
-organizer makes a sheet of dates and slots, shares one link, and people claim
-spots on their phone without making an account. Confirmation emails, change
-links and a dashboard were already in. This week reminders went in, the last
-feature I wanted before a first release.
+Sheetbug is an app I'm building for sign-up sheets. You make a list of dates and spots, share one
+link, and people claim a spot from their phone. But if you sign up for something three weeks away,
+there's a good chance you'll forget. So Sheetbug now sends a reminder.
 
-What shipped:
+It goes out at 8 AM, two days ahead unless the organizer picks something else. If you signed up for
+several things on the same day, you get one email that lists them all, with a link to change it. If
+you only just signed up, you don't get one, because your confirmation has just arrived.
 
-- Every entry with an email gets one reminder at 8 AM in the sheet's time zone,
-  the organizer's chosen lead time before the slot: 1 to 14 days, 2 by default.
-- Anyone with an account can pick their own timing, which wins over the
-  organizer's for their own sign-ups.
-- One email per person per sheet per day, listing everything they signed up for
-  that day, with a link to change it.
-- Nothing goes out for drafts, archived sheets, entries without an email, or
-  anyone who signed up inside the lead time, since their confirmation just
-  arrived.
+The hard part was making sure nobody gets two reminders, and nobody gets none.
 
-The runner is one function. Postgres picks the due entries in a single
-statement, so two runners never share an entry:
+To avoid sending two, Sheetbug marks each reminder as taken before it sends it. If two copies of the
+job run at the same time, the second one skips it. The database does that in one step:
 
 ```sql
 UPDATE entry SET "reminderClaimedAt" = now()
@@ -34,22 +26,12 @@ WHERE id IN (
 RETURNING id
 ```
 
-Every timestamp in that query is made explicit, stored values read as UTC and
-the due moment built in the sheet's zone, so the connection's time zone never
-matters. The job runs from a one-minute timer inside the Next.js process or
-from a POST route behind a bearer secret, so the hosting choice decides which.
+My first version had a problem, though. It marked a reminder as sent when it was taken. If the app
+crashed right after that, the email never went out, and Sheetbug thought it had.
 
-The lesson came from going through the failure cases before merging. My first
-version marked an entry sent at the moment it was claimed, so a run that died
-between claiming and sending lost those reminders for good. It's now a lease:
-claiming sets its own timestamp, the sent timestamp is written after each email
-goes out, a run sends for at most 15 minutes and gives back whatever it still
-holds, and a claim older than 30 minutes with no send is taken again. A crash
-now means a late reminder, not a lost one. The numbers come from nodemailer's
-10-minute socket timeout: half the lease leaves room for one last hung send.
+Now those are two separate steps. A reminder is taken first, and only marked as sent once the email
+has gone. If it's been taken for 30 minutes and still hasn't been sent, another run picks it up. A
+crash can make a reminder late, but it doesn't lose it.
 
-The runner has 15 database-backed tests, including three runs at once against
-six due entries, each sent exactly once, and an end-to-end test that triggers
-the job and reads the email back out of Mailpit.
-
-Next is the branding pass, then the first release.
+I tested it with three copies of the job running at once, and each reminder was sent exactly once.
+This was the last feature I wanted before the first release.

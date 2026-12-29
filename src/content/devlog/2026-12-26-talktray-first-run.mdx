@@ -5,18 +5,19 @@ draft: false
 tags: [devlog, tauri]
 ---
 
-I could give [TalkTray](/tools/talktray) permission to use my microphone
-and still have no idea which names it was listening for. On a fresh install,
-I wanted to see that list before the mic came on.
+[TalkTray](/tools/talktray) is my Mac app for starting a voice chat with an AI assistant by
+saying a phrase like "hey Claude." To hear you, it has to use your microphone, so I wanted
+to be careful about when it turns on.
 
-The setup window now walks me through Microphone and Accessibility on
-macOS. One lets TalkTray hear a wake phrase. The other lets it press the
-voice button in the app I asked for. Once both are allowed, I can see
-which assistants are on and what to say to each one.
+Before this, you could give it permission and still have no idea which phrases it was
+listening for. I wanted people to see that list before the mic came on.
 
-I left one more step in there on purpose. I have to click **Start listening**.
-If I quit halfway through setup, I get the window back next time and the
-microphone stays closed.
+TalkTray now opens a setup window the first time you run it. It asks for two permissions and
+explains each one. Microphone lets it hear you. Accessibility lets it press the voice button
+in the assistant's app. Then it shows which assistants are on and what to say to each one.
 
-I tried it on my Mac and checked the log afterward. The mic opened after
-I finished setup. Then I said “hey Grok” and the voice conversation started.
+There's one more step, and I left it in on purpose. You have to click **Start listening**. If
+you quit halfway through, the microphone stays off and the setup window comes back next time.
+
+I went through it on my Mac and checked the log afterward. The mic only came on once I'd
+finished. Then I said "hey Grok," and the conversation started.

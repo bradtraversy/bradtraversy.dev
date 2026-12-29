@@ -6,30 +6,23 @@ tags: [devlog, agents, tauri]
 heroImage: ../tools/agent-context-monitor-hero.png
 ---
 
-I've been building a small tray app called Agent Context Monitor. It puts
-Claude Code and Codex usage limits and chat context in one window. I wanted
-to check how much room I had left without going into each chat separately.
+Claude Code and Codex both limit how much you can use them, and each chat can only hold so much
+before it fills up. I kept having to go into each chat to see how much room I had left.
 
-There are three views: account usage with reset times, recent chats with
-their remaining context, and daily or weekly usage history. You can keep
-them in tabs or widen the window to see all three side by side. The tray
-indicator changes color as usage rises, with desktop alerts when a limit
-or an active chat is getting close to full.
+So I built Agent Context Monitor, a small app that sits in your system tray and shows both tools in
+one window. You can see how much of your limit you've used and when it resets, how full your recent
+chats are, and your usage by day or week.
 
-The tricky part has been getting the readings right. Codex provides token
-counts and context-window data. Claude's context window has to be estimated
-from the available metadata, so the app labels it as estimated. Old usage
-readings get greyed out instead of looking current. Limits a plan doesn't
-report stay hidden.
+You don't have to keep it open. The tray icon changes color as you use more, and you can get a
+notification when you're close to a limit or a chat is almost full.
 
-Packaging brought its own fixes. The app needed to find Codex when launched
-from the Dock or Start menu, and read Claude's login from the macOS Keychain.
-There are now installers for macOS, Windows, and Linux, plus install scripts.
+The hard part was making sure the numbers are right. Codex reports how much a chat can hold, but
+Claude Code doesn't, so I have to work it out from other information. The app labels that number as
+an estimate. If a reading is old, it's grayed out so you don't mistake it for a current one.
 
-It reads local chat metadata without storing messages. Account usage checks
-use the existing Claude Code login and installed Codex client. Usage history
-stays on your computer.
+Your chats stay private. The app reads details like how many tokens a chat has used, and it doesn't
+save your messages. Your usage history stays on your computer.
 
-It's free and open source. See the [tool page](/tools/agent-context-monitor)
-for the screenshot and overview, or grab it from the
+It's free and open source, for Mac, Windows, and Linux. The
+[tool page](/tools/agent-context-monitor) has a screenshot, and you can download it from the
 [GitHub repo](https://github.com/bradtraversy/agent-context-monitor).

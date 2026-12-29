@@ -6,17 +6,19 @@ tags: [devlog, decision]
 project: devsheets
 ---
 
-I published corrections to the Astro and Bootstrap 5 cheat sheets after a
-reviewer checked the exact revisions that would go live. The Angular sheet
-had 25 item fixes in the working copy and one heading still under review.
+[DevSheets](/projects/devsheets) is my free collection of cheat sheets for developers.
+Every correction gets reviewed before it goes on the live site. This time the Astro and
+Bootstrap 5 sheets passed. Angular had 25 fixes ready to go, and I held it back over one
+heading.
 
-The heading started with “Signal Outputs.” In Angular, calling `output()`
-gives you an `OutputEmitterRef` that you can call `.emit()` on. Putting it
-under “Signal Outputs” alongside `linkedSignal` made it sound like the two
-exposed the same API. Someone skimming the sheet could pick up that idea
-without reading a line of the example.
+The heading started with "Signal Outputs." In Angular, a signal is a value that updates
+the page when it changes. An output is how one part of a page tells another that
+something happened. They're separate features, and an output isn't a signal.
 
-The nightly publisher can apply reviewed corrections to example text, but
-changing a title takes a separate editorial pass. I kept Angular in draft
-that day and checked that the Astro and Bootstrap corrections were visible
-on their public pages.
+The heading made them sound like one thing. It also sat above `linkedSignal`, which
+really is a signal. If you skimmed the sheet, you could pick up the wrong idea without
+reading a line of code.
+
+My automated publisher can apply reviewed fixes to the examples, but it can't change a
+heading. That needs a separate edit. So Angular waited, and I checked that the Astro and
+Bootstrap fixes had made it to the live pages.

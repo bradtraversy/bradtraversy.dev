@@ -1,0 +1,24 @@
+---
+title: how a smooth answer earned a better grade than it deserved
+publishDate: 2026-12-27
+draft: false
+tags: [devlog, typescript, decision]
+project: rehearsium
+---
+
+[Rehearsium](/projects/rehearsium) is an app I'm building for practicing a conversation out
+loud, like a job interview, with an AI partner. When you finish, it gives you a letter grade.
+
+I tested the grades on some sample conversations, and one weak interview went from a D to a C
+when I started counting delivery. That means things like how often you say "um" and how long
+you pause. A podcast sample went from a C to a B. The answers were exactly the same.
+
+That's backward. You could talk confidently around a question and get rewarded for it.
+
+So I changed how the grade works. What you say now sets the highest grade you can get. Did you
+make a point? Did you back it up with an example when you were asked for one? Did you finish
+the thought? A rough delivery can bring that grade down, but a smooth one can't raise it.
+
+I also added two settings, **Relaxed** and **Strict**. Relaxed lets a few filler words and
+pauses go, and Strict counts them from the first one. You can switch between them on a saved
+conversation without having it analyzed again.

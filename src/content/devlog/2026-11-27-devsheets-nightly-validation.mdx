@@ -1,30 +1,26 @@
 ---
-title: devsheets gets nightly reference checks
+title: an ai agent checks my cheat sheets every night
 publishDate: 2026-11-27
 draft: false
 tags: [devlog, agents, agent-workflow]
 project: devsheets
 ---
 
-[DevSheets](/projects/devsheets) now has a nightly validation run. It checks
-reference sheets against current documentation, using Context7 as one of
-its sources, and writes reports for review.
+[DevSheets](/projects/devsheets) is my free collection of cheat sheets for developers.
+There are more than 90 of them, and the tools they cover keep changing. An example that
+was right last year can be wrong today, and that's a lot to keep rechecking by hand.
 
-The boundary matters: the routine researches and reports. It doesn't edit
-the content database or silently publish the changes it thinks are needed.
-A reported broken or outdated example is a finding to investigate, not an
-automatically accepted correction.
+So now an AI agent does some of that every night. It picks a few sheets, compares them
+with the current documentation, and writes a report on anything that looks wrong or out
+of date.
 
-The first scheduled run completed in about eleven minutes and produced
-reports for DOM manipulation, MongoDB, and Alpine.js. I checked that the
-content database's counts and sampled update and validation timestamps
-were unchanged, and the code checkout was still clean afterward.
+It only writes reports. An agent can be wrong too, so it isn't allowed to change a sheet.
+I read what it found and decide.
 
-Interactive validation can also reuse a recent nightly report rather than
-repeat the research, with an option to force a fresh pass. That shortcut
-hasn't had its own real-sheet check yet. The nightly routine always does
-fresh research.
+The first run took about eleven minutes and covered three sheets: DOM manipulation,
+MongoDB, and Alpine.js. Afterward I checked the database to make sure nothing in it had
+changed, and nothing had.
 
-I also wrote a plain guide for the routine: what runs, where the reports
-land, and what still needs a person. Getting a scheduled job to finish is
-one part; being able to understand what it did the next morning is another.
+I also wrote a short guide for myself on what runs, where the reports go, and what I
+still have to do. A job that runs while I'm asleep should be easy to understand in the
+morning.

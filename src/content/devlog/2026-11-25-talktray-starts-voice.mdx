@@ -1,31 +1,28 @@
 ---
-title: talktray starts voice from a spoken wake phrase
+title: talktray can start a voice chat when i call it
 publishDate: 2026-11-25
 draft: false
 tags: [devlog, tauri, typescript]
 ---
 
-TalkTray has moved beyond the keyword detector proof. On the Mac, a wake
-phrase can now bring up an assistant's app and start its voice conversation
-through the accessibility controls.
+TalkTray is a small Mac app I'm building so I can start talking to an AI assistant by
+saying a phrase out loud. Last time, I only knew that
+[it could hear the phrase](/devlog/2026-11-21-talktray-rust-wake-word). Hearing it isn't
+much use if I still have to find the app and click the voice button.
 
-With the assistant apps already running, the spoken checks passed five out
-of five for each assistant. I also checked voice already being on,
-Accessibility permission being off and restored, and calling Claude from
-its Code tab.
+Now TalkTray does that part. When it hears the phrase, it opens the assistant's app and
+presses the voice button for me. It does that with the Mac's accessibility controls, the
+same system that lets other tools operate an app for you.
 
-Starting a closed app is a different problem. In the final cold-start runs,
-ChatGPT and Grok Bot ignored the first press of the voice control. A short
-wait could report failure while voice was still coming up. I chose separate
-waits: three seconds when the app was already running, eight when TalkTray
-had just started it.
+When the assistant was already open, this worked five times out of five for each one I
+tried.
 
-Those cold starts were slower, and spoken wake-word cold starts still need
-their own check. I don't want to turn the good already-running results into
-a claim that every launch is quick and reliable.
+When the app was closed, it was less reliable. ChatGPT and Grok Bot both ignored the
+first press because they were still starting up. TalkTray could also give up and report a
+failure while voice was still on its way. It now waits up to three seconds if the app is
+already open, and eight if it had to open it.
 
-The launcher is merged, with the macOS verification passing. It's still a
-build in progress, not a released tray app. The useful milestone is that the
-wake phrase now reaches the assistant's actual voice interface.
+I still need to test calling a closed app by voice. TalkTray isn't released yet, but the
+main idea works: I say the phrase, and the conversation starts.
 
 Website: coming soon. Repo: coming soon.

@@ -6,29 +6,23 @@ tags: [devlog, claude, agent-workflow, typescript]
 heroImage: ../tools/traversy-claude-mods-source-control.png
 ---
 
-I added a Source Control mod to Traversy Claude Mods. It puts a VS Code style
-Git pane beside the Claude Code chat, with changed files at the top and a
-commit graph underneath.
+When Claude Code changes files in your project, you still have to look them over and commit them.
+That usually means switching to VS Code or a terminal.
 
-You can stage and unstage files, discard changes with confirmation, and
-commit what's staged. Expand a commit to see its files. On Linux, clicking
-a file opens it in VS Code. The desktop pane uses the installed vscode-icons
-theme for file icons, with colored letter codes as a fallback.
+So I built a panel that sits beside the chat and works a lot like the one in VS Code. It shows the
+files that changed, with a history of commits underneath. You can choose which files to include, throw
+away a change, and commit without leaving Claude Code. It's part of
+[Traversy Claude Mods](/tools/traversy-claude-mods), my free set of add-ons for Claude Code.
 
-A few details took more work than the basic Git commands. Discard confirmation
-had to live inside the pane so it could work while Claude was still running.
-Opening VS Code from the desktop app also needed a different launch path for
-the Linux snap build. I tested that in the real app and confirmed files opened.
+The list updates when Claude edits a file or runs a Git command, so you can watch the changes come in.
+If you change something in another app, there's a refresh button.
 
-The pane refreshes after Claude edits files, after Git commands, and at the
-end of each turn. There is also a refresh button for changes made elsewhere.
-It doesn't poll continuously, and it doesn't push, pull, or fetch.
+Throwing away a change can't be undone, so the panel asks you first. Getting that to work took some
+extra effort, because it has to be able to ask while Claude is still busy.
 
-One limitation matters: Claude Code runs Git from mods with repository hooks
-disabled. If your commit depends on a pre-commit or commit-message hook, use
-the terminal or VS Code to commit.
+There are two things to know before you use it. It doesn't push or pull, so you'll still do that
+yourself. It also skips Git hooks, the checks some projects run automatically when you commit. If your
+project depends on those, commit from the terminal or VS Code.
 
-This joins Session HUD, Tool Cards, and Next Steps in the same marketplace.
-The [tool page](/tools/traversy-claude-mods) has screenshots and installation
-commands. All four mods are in the
-[Traversy Claude Mods repo](https://github.com/bradtraversy/traversy-claude-mods).
+The [tool page](/tools/traversy-claude-mods) has screenshots and install commands, and the code is in
+the [GitHub repo](https://github.com/bradtraversy/traversy-claude-mods).

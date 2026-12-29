@@ -6,23 +6,23 @@ tags: [devlog, typescript, nodejs]
 project: watchlamp
 ---
 
-I added SSL certificate and domain expiration checks to
-[Watchlamp](/projects/watchlamp). I figured the easy part would be
-knowing when to stop sending reminders.
+[Watchlamp](/projects/watchlamp) is an app I'm building to tell you when something you run
+stops working. Two things can take a website down just because a date passed: its domain name,
+and its SSL certificate, which is what lets browsers connect to it securely. Watchlamp now
+warns you before either one expires.
 
-For a certificate, I can connect to the server and read the expiration
-date on the certificate it's actually serving. Once the new one is in
-place, Watchlamp records the renewal in the activity log.
+I figured the easy part would be knowing when to stop the reminders. For a certificate, it is.
+Watchlamp connects to your site, reads the date on the certificate it's using, and sees when
+there's a new one.
 
-A domain can look renewed while I still owe the registrar money.
-Some registries automatically move the expiration date ahead a year.
-During that grace period I can still lose the domain.
+Domains are trickier, because one can look renewed when it isn't. When a domain expires, some
+registries, the organizations that keep the official records, move the date ahead a year on
+their own. You may still owe the company you bought it from. If you don't pay, you can still
+lose it.
 
-Watchlamp looks up the registration through RDAP, a standard way to
-request domain records from a registry. If the record says it's in that
-auto-renew period, the **Expiring** warning stays up until the registry
-confirms the renewal. That can take 45 days.
+So Watchlamp doesn't go by the date alone. It also checks whether the registry says the domain
+is in that waiting period. If it is, the **Expiring** warning stays until the renewal is
+confirmed, which can take 45 days.
 
-There's a limit to what I can check. Some registries leave the expiration
-date out entirely. For those domains the form warns me up front, and
-the result stays **Unknown**.
+Some registries don't share the expiration date at all. For those, Watchlamp tells you when you
+add the domain and marks the result as **Unknown**.

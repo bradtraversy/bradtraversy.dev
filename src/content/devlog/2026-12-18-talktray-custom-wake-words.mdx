@@ -5,22 +5,22 @@ draft: false
 tags: [devlog, tauri]
 ---
 
-I changed Claude's wake phrase to “hey Kyle” while [TalkTray](/tools/talktray)
-was running on my Mac. About a second after I stopped typing, it was
-listening for the new phrase. I said it out loud and Claude's voice mode
-started. I tried “hey Travis” for Grok Bot and got it to start twice.
+[TalkTray](/tools/talktray) is my Mac app for starting a voice chat with an AI assistant by
+saying a phrase. Until now you were stuck with the phrases I'd picked, like "hey Claude." If
+it had trouble hearing one, there wasn't much you could do.
+
+Now you can choose your own. I changed Claude's phrase to "hey Kyle" while TalkTray was
+running, and about a second after I stopped typing, it was listening for it. I said it out
+loud and Claude's voice chat started. I also got "hey Travis" to start Grok Bot twice.
 
 ![TalkTray confirming that Claude is listening for “Hey Kyle” with sensitivity set to Balanced](./talktray-hey-kyle.png)
 
 *TalkTray Settings with sample wake phrases.*
 
-Each assistant now has its own wake phrase and sensitivity setting. If I
-keep having to repeat myself with one of them, I can move it from Balanced
-to Eager and leave the others alone. If it wakes up too easily, there's
-a Strict setting.
+Each assistant has its own sensitivity setting too. If you keep having to repeat yourself,
+move it from Balanced to Eager. If it wakes up when you didn't call it, there's Strict.
 
-The tricky part was figuring out which phrases to let people save.
-TalkTray checks that the model knows every character you typed. It also
-checks the alternate spellings I use to help it hear certain names.
-Try assigning “hey Grock” to Claude and it'll tell you that phrase
-already starts Grok Bot.
+The tricky part was deciding which phrases to allow. The part of TalkTray that listens only
+knows certain characters, so it checks that it can recognize everything you typed. It also
+looks for phrases that are too close to another assistant's. Try giving Claude "hey Grock,"
+and it tells you that phrase already starts Grok Bot.

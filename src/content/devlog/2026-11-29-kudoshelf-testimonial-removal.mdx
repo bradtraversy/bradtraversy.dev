@@ -5,15 +5,18 @@ draft: false
 tags: [devlog, decision]
 ---
 
-I built Kudoshelf so someone can [ask a customer for a testimonial](/devlog/2026-11-25-kudoshelf-email-requests).
-I also wanted the person who wrote it to have a way to take it back.
+Kudoshelf is an app I'm building that helps businesses
+[ask customers for testimonials](/devlog/2026-11-25-kudoshelf-email-requests) and show
+them on their own website. But people change their minds. Once you'd sent a testimonial,
+you had no way to take it back yourself.
 
-A contributor who supplies an email address can get a private removal link.
-Opening the link shows a confirmation page. Pressing the button hides the
-testimonial and emails the owner. The owner can delete it, but the dashboard
-won't let them approve it again.
+Now you do. If you leave your email address, you can get a private link for removing it.
+The link opens a page that asks you to confirm. When you do, the testimonial is hidden
+and the business gets an email. They can delete it, but they can't approve it again.
 
-The case I wanted checked was what happens if the owner clicks approve at
-the same moment the contributor clicks remove. An independent reviewer ran
-those two actions together 30 times. The testimonial ended up hidden every
-time.
+The case I wanted checked was timing. What if the business clicks Approve at the same
+moment you click Remove? If Approve won, your words would stay on their site after you'd
+asked for them to come down.
+
+I had that tested 30 times with both actions running together. The testimonial ended up
+hidden every time.

@@ -6,30 +6,20 @@ tags: [devlog, react, obsidian]
 project: trav-focus
 ---
 
-[Trav Focus](/devlog/2026-10-08-trav-focus-private-deployment) reads my tasks
-from a Markdown file. That means I can change them in Obsidian, through an
-agent, or in the dashboard. But the open browser wasn't keeping up with edits
-made somewhere else. The API had the new data while the screen still showed
-the old list.
+[Trav Focus](/projects/trav-focus) is the private dashboard I use for my todos. They're stored in
+a plain text file, so I can change them in the dashboard, in my notes app, or by asking an AI
+agent to do it.
 
-I added automatic refresh on window focus, when the tab becomes visible, and
-every 30 seconds while it's visible. There's still a manual refresh control,
-but I shouldn't need to remember to use it after asking an agent to update a task.
+But if I changed something outside the dashboard, the page I had open didn't notice. It kept
+showing the old list until I reloaded it.
 
-The important exception is editing. Automatic refresh pauses while a todo
-dialog is open or a save is running. Getting fresh data is useful; replacing
-the state underneath an unfinished edit isn't. The existing stale-data
-protections still apply when saving.
+Now it refreshes when I come back to the tab, and every 30 seconds while I'm looking at it.
 
-I also added priority ordering and separated quick tasks from tracked work.
-Small errands now have their own list instead of competing with the three
-tracked tasks shown under "Next up." Reordering priorities applies to the
-tracked tasks, not everything in the file.
+There's one time it shouldn't refresh, and that's when I'm in the middle of editing a todo. New
+data coming in could wipe out what I was typing. So it waits until I've finished and saved.
 
-The refresh change went through the project checks and a real production test.
-I added a temporary todo to the source file, then removed it. The already-open
-dashboard dropped from 11 tasks to 10 and removed the test item without a reload.
-That was the behavior I needed to see, beyond the API returning the right data.
+I tested it by adding a todo to the file while the dashboard was open, then taking it out again.
+The list went from 11 back to 10 without me touching the page.
 
-This is still my private dashboard, not a public service. The Markdown file
-remains the source of truth. The browser just does a better job of keeping up.
+I also split small errands into their own list. They were competing for space with the three
+bigger tasks shown under "Next up." And I can now put those bigger tasks in order of priority.

@@ -6,24 +6,25 @@ tags: [devlog, nodejs]
 project: trav-fleet
 ---
 
-I had Codex installed on Linux and [Trav Fleet](/projects/trav-fleet) couldn't
-find it. I was looking for `/opt/codex-desktop`. The package I needed to
-check was called `chatgpt`.
-
-I added Claude Desktop and Codex Desktop to Fleet's Software updates
-page. The Linux side uses apt. On the Mac, Fleet downloads the app,
-checks its version and signing identity, quits the running copy, swaps
-in the new one and opens it again.
+I use the Claude and Codex desktop apps on several computers, and keeping them current meant
+updating each one separately. [Trav Fleet](/projects/trav-fleet) is the private dashboard I
+use to keep an eye on those machines, so I added both apps to its Software updates page.
 
 ![Trav Fleet shows update buttons for Claude Desktop on Linux and Codex Desktop on macOS, with read-only status on Windows](./trav-fleet-desktop-updates.png)
 
 *Sample update results for Linux, macOS and Windows.*
 
-I ran the update scripts Fleet generates. Codex took 19 seconds on the
-Mac, including the restart. On Linux, each app took 12 seconds. That
-left me with everything up to date and no update left to try through
-the dashboard.
+On Linux, Fleet updates them through the system's package manager. On a Mac, it downloads the
+new version and checks that it's genuine. Then it closes the app, swaps in the new one, and
+opens it again.
 
-Windows is read-only for now. Over SSH, Windows would unpack the new
-version but fail to register it for the user, even with the app closed.
-I'm fine with Fleet telling me when I need to go update it myself.
+Finding Codex on Linux took some detective work. It was installed, but Fleet couldn't see it. I'd been looking for something with Codex in the name, and the package is
+called `chatgpt`.
+
+I ran the update scripts that Fleet creates. Codex took 19 seconds on the Mac, including the
+restart, and each app took 12 seconds on Linux. That left everything up to date, so I haven't
+been able to try an update from the dashboard button yet.
+
+Windows only shows the version for now. When I tried to update it remotely, Windows unpacked
+the new version but wouldn't finish installing it. I'm fine with Fleet telling me when I need
+to go do that one myself.
