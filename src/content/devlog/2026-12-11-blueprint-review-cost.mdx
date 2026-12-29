@@ -6,19 +6,20 @@ tags: [devlog, agent-workflow]
 project: ai-blueprint
 ---
 
-I wanted to know how much AI Blueprint spends asking a second agent to review
-code. I tried giving the reviewer a short checklist in place of the full audit
-instructions, then ran the same five-feature build with and without the change.
+[AI Blueprint](/projects/ai-blueprint) is my workflow for building software with AI coding
+agents. After one agent writes a feature, a second one can review the code. That catches
+mistakes, but you pay for the AI twice, and I wanted to know if the review could cost less.
 
-The baseline averaged about 610,000 tokens per review. The experiment averaged
-470,000. At the rates I used for the comparison, that took a review from about
-$0.64 to $0.48.
+Normally the reviewer reads a long set of audit instructions. I tried giving it a short
+checklist instead, then had the agents build the same five features both ways.
 
-The whole build went the other way. The baseline came in at an estimated
-$23.24 and stopped with the fifth feature unfinished. The experimental run
-finished all five, including a fifth review, for $25.81. It also passed 39 of
-40 hidden checks, up from 37.
+The reviews did get cheaper. The average went from about $0.64 to $0.48.
 
-I'd keep the shorter checklist in the experiment on the strength of the review
-numbers. I'd want another pair of runs that finish the same work before
-calling it a saving on the build.
+The whole build didn't. With the long instructions, it cost about $23.24 and stopped before
+the fifth feature was done. With the short checklist, it finished all five for $25.81. It
+also passed 39 of my 40 hidden checks, compared with 37. Those are tests the agents never
+get to see.
+
+So I can't say the checklist makes a build cheaper. One run did more work than the other,
+which makes the totals hard to compare. I'm keeping the checklist in the experiment, and I
+need two runs that both finish before I call it a saving.

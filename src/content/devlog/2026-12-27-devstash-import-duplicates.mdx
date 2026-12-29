@@ -6,22 +6,24 @@ tags: [devlog, typescript]
 project: devstash
 ---
 
-Say I export a note from [DevStash](/projects/devstash), edit the
-text and import it again. With **Skip duplicates** checked, DevStash
-could quietly skip my changes.
+[DevStash](/projects/devstash) is my app for saving code, notes, and links you want to use
+again. You can export what you've saved and import it later, and **Skip duplicates** is there
+to stop you from ending up with two of everything.
 
-Once the title and type matched, I was checking whether the text
-matched **or** the URLs matched. Neither note had a URL. So that
-second comparison came back true every time.
+It was skipping too much. If you exported a note, edited the text, and imported it again,
+DevStash could decide it was a duplicate. Your changes never came in, and nothing told you.
 
-Links had the same bug in reverse. Two different addresses could
-match because both links had an empty text field.
+When two items had the same title and type, DevStash compared their text and their web
+addresses. If either one matched, it called them duplicates. Notes don't have a web address,
+so both were empty. Empty matched empty, and any two notes with the same title looked the
+same.
 
-I changed the import to compare the field that matters for each type.
-For notes that's the text. For links it's the address. For files and
-images it's the file URL. A changed version gets its own entry alongside
-the original.
+Links had the bug in reverse. Two different addresses could match because neither link had
+any text.
 
-I tested it with four items in a throwaway account. The changed note
-and link came through and the two exact copies were skipped. I ran the
-same import again and this time it skipped all four.
+DevStash now compares the part that matters for each type: the text for a note, the address
+for a link, and the file itself for files and images. If you've changed something, it comes
+in as a new item next to the original.
+
+I tested it with four items. The changed note and link came through, and the two exact copies
+were skipped. When I ran the same import again, it skipped all four.

@@ -5,41 +5,34 @@ draft: false
 tags: [devlog, claude, agent-workflow, python]
 ---
 
-My video skills render their edits and animations as finished files. That's
-fine until I want to keep cutting in DaVinci Resolve myself. So Resolve now
-gets its own skill. The video skills hand it a list of parts (my take, any
-cuts, and each animation with the moment it should land) and it builds an
-editable timeline.
+I use AI agents to help edit my videos. They were giving me back finished video files, which is
+fine until I want to change something. You can't move a cut or an animation once it's baked into
+the file.
 
-It runs on the community
-[davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp)
-server, which talks to Resolve Studio through Blackmagic's scripting API. I
-just switched to Studio, and since Resolve 21.1 moved Python scripting out of
-the free edition, the in-app bridge I'd set up for the free version went in
-the trash.
+I edit in DaVinci Resolve, so now Claude Code can build the project there instead. It takes my
+recording, the cuts, and each animation with the moment it should appear, and puts them on a
+timeline I can keep editing. It controls Resolve through a community tool called
+[davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp), which needs the paid
+Studio version.
 
-I didn't want a skill written from the docs. Claude ran a throwaway project
-call by call first: import two clips, build a timeline, duplicate it, add an
-Animations track, drop a clip at an exact frame, read the timeline back and
-render a few seconds from Resolve. Then it compared the render with the source
-files frame by frame and ran a null test on the audio, subtracting the original
-from the render. In sync, that cancels to about -90 dB. One frame off, you can
-still hear the speech. Those measured rules became the skill. A fresh Claude
-session then built a different timeline using only the skill, and its notes
-went back in.
+I didn't want to rely on the documentation, so I had Claude try each step in a throwaway project
+first. It placed clips at exact frames, exported a few seconds, and compared the result with the
+original files. The picture and sound had to line up exactly. What it learned became a skill,
+which is a set of instructions it can follow next time. Then a new session built a different
+timeline using only those instructions.
 
-The interesting bug: every project created through the API played in slow
-motion. The timeline was 60 fps but playback stayed at 24, and the API refuses
-to set the playback rate in any form. Comparing the saved settings of one of my
-own projects against a test project showed it's a single field in a compressed
-protobuf blob, a float that's simply left out when it's 24. Resolve 21.1 added
-calls to export and import project settings presets, so a small Python script
-now saves the settings as a preset, adds that field, imports it and applies it
-back. I played the result in Resolve: normal speed, voice in sync.
+The strangest bug was that every project Claude created played in slow motion. The video was 60
+frames per second, but Resolve was playing it at 24. Resolve doesn't give other programs a way to
+change that setting.
 
-I also read Leon van Zyl's [Resolve skills](https://github.com/leonvanzyl/skills).
-They matched the frame rules I'd measured and flagged things I hadn't hit yet,
-like Resolve silently dropping a clip that overlaps another on the same track.
+I compared one of my own projects with one of Claude's and found the setting that was missing.
+Resolve can save a project's settings to a file and load them back, so a small script now saves
+them, adds the missing value, and loads them again. I played the result, and it ran at normal speed
+with my voice in sync.
 
-Not tested yet: animations with transparency, 59.94 fps, and using it inside a
-real project instead of throwaway ones.
+I also learned from Leon van Zyl's [Resolve skills](https://github.com/leonvanzyl/skills). They
+warned me about something I hadn't run into yet: if two clips overlap on the same track, Resolve
+drops one without telling you.
+
+I still need to test animations with transparent backgrounds, and I haven't used any of this on a
+real video yet.

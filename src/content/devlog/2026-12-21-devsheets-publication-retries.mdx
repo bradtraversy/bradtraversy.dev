@@ -1,0 +1,27 @@
+---
+title: making sure the right version of a cheat sheet goes live
+publishDate: 2026-12-21
+draft: false
+tags: [devlog, agents, agent-workflow]
+project: devsheets
+---
+
+[DevSheets](/projects/devsheets) is my free collection of cheat sheets for developers. AI
+agents help me keep them current. One corrects a sheet, another reviews the correction, and
+then it's published automatically.
+
+Sometimes publishing only half works. The correction is saved, but the public page keeps
+showing the old version, so the publisher has to try again.
+
+The risk is what happens in between. If the same sheet gets edited again before the retry,
+the site could end up with a version nobody has reviewed.
+
+Now the publisher always finishes with the exact version that was approved, and the newer
+edit waits its turn. I tested that by making a publish fail while a newer edit was already
+waiting.
+
+I've also seen the review step do its job. The reviewer rejected a change to the tmux sheet,
+and it was corrected and reviewed again before it went live.
+
+Automatic publishing is limited to three sheets a day. This time they were GraphQL, Rust, and
+tmux, and a final check confirmed that all three public pages matched what was approved.

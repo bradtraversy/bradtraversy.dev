@@ -1,0 +1,26 @@
+---
+title: why watchlamp checks a failing site twice
+publishDate: 2026-12-24
+draft: false
+tags: [devlog, cloudflare, nodejs]
+project: watchlamp
+---
+
+[Watchlamp](/projects/watchlamp) is an app I'm building to tell you when something you run
+stops working. It started with scheduled jobs like backups, and now it can watch websites too.
+
+The risk with a website check is a false alarm. If Watchlamp can't reach your site, your site
+might be down. Or Watchlamp's own connection might be having trouble. Trying again from the
+same place could give you the same wrong answer twice.
+
+So it gets a second opinion. If the first try fails, Watchlamp asks a small program running on
+Cloudflare, somewhere else on the internet, to try the same address. Your site is only marked
+as down if both of them fail. If the second one can't answer at all, the check is marked
+**Unknown** and you don't get an alert.
+
+I tested it with a check I knew would fail. The Discord alert arrived and said that two
+different locations had got a 404, the code for a page that isn't there.
+
+You can also tell Watchlamp what a working page should return. Say an old address on your site
+is supposed to redirect to a new one. Watchlamp can check for the redirect itself, so you'll
+know if somebody removes it.

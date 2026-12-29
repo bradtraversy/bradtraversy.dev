@@ -5,36 +5,24 @@ draft: false
 tags: [devlog, python, decision]
 ---
 
-[TypeSmith](/devlog/2026-04-13-typesmith-on-pypi) started as a Python CLI that
-types commands into a terminal with human-looking timing, so recordings don't
-look pasted. It now has a macOS side, merged into the repo this week as three
-features:
+[TypeSmith](/devlog/2026-04-13-typesmith-on-pypi) is a tool I made for recording coding videos. It
+types commands for you at a natural, human-looking speed, so it doesn't look like you pasted them. Until now it only worked in a terminal, and you had to run it as
+a command.
 
-- A global typing shortcut. Each press types the next line of a script into
-  whatever text field has focus, in a terminal, an editor, a browser or a notes
-  app, and it never presses Return for you. A `#mode block` script types a
-  whole code block in one press, whitespace and all. Escape or a second press
-  stops it.
-- A control panel app for building a recording as ordered command and code
-  steps, each with its own speed. You pick the active step, hide the panel and
-  use the shortcut. After Escape it can restart the step or resume from the
-  last confirmed character.
-- Menu bar access and proper app icons.
+Now there's a Mac app, and it types into whatever you're using: an editor, a browser, or a notes
+app. You press a shortcut and it types the next line of your script. It never presses Return for
+you, so you decide when a command runs. It can also type a whole block of code at once.
+
+There's a control panel for planning a recording. You add your commands and code as steps, set a
+speed for each one, and hide the panel while you record. If something goes wrong, press Escape. You
+can start that step over or pick up where it stopped.
 
 ![TypeSmith control panel with a four-step sample recording, the code block step active for the shortcut](./typesmith-control-panel.png)
 
 *The control panel with a sample recording. The code block step is active for the shortcut.*
 
-The app isn't in the PyPI package and won't be. PyPI keeps the cross-platform
-CLI. The app is a Swift build that needs Accessibility permission, and today a
-Karabiner rule for the shortcut, which a Python wheel can't reasonably ship. The
-plan is a signed, notarized DMG: move the shortcut into the app so Karabiner
-isn't needed, then Developer ID signing and notarization. Until then it's ad hoc
-signed, so it won't open on other Macs and it loses its Accessibility permission
-on every rebuild.
-
-One bug came out of the cleanup. With unsaved edits, clicking a step tried to
-save first, so an invalid step could trap the selection. Now a click just opens
-the step, and saving makes it active.
+For now the app only works on my Mac. Apple needs an app to be signed and checked before it'll open
+normally on other computers, and I haven't done that yet. The original command-line version is still
+available for everyone.
 
 Update, December 2026: I've retired TypeSmith, so the signed Mac app won't be released.

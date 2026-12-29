@@ -5,16 +5,21 @@ draft: false
 tags: [devlog, tauri]
 ---
 
-I kept granting [TalkTray](/tools/talktray) Accessibility permission on my Mac.
-It could hear “hey Claude,” open Claude, and press the voice button. Then I'd
-rebuild TalkTray and have to go back into System Settings.
+[TalkTray](/tools/talktray) is my Mac app for starting a voice chat with an AI assistant
+by saying something like "hey Claude." It needs the Mac's Accessibility permission, because
+it has to press the voice button in another app.
 
-The clue was in the signature. Each ad-hoc build had a different signing
-identity, so macOS saw a different app asking to control that button. I signed
-TalkTray with my Developer ID and a fixed bundle identifier so macOS could
-recognize it across rebuilds.
+I kept granting that permission, and it kept disappearing. TalkTray would work until I built
+a new version. Then I'd have to go back into System Settings and allow it again.
 
-That let me finish a check I'd left open in the [previous devlog](/devlog/2026-11-25-talktray-starts-voice).
-I started with only TalkTray running and tried “hey Claude,” “hey Codex,” and
-“hey Grok.” Each phrase opened its app and started a voice conversation.
-Grok Bot took about eleven seconds and needed a second press from TalkTray.
+The problem was the app's signature, which is how a Mac recognizes an app. My test builds
+got a different one every time, so each build looked like an app the Mac had never seen.
+
+I now sign TalkTray with my Apple Developer ID and give it an ID that never changes. The Mac
+knows it's the same app, and the permission stays.
+
+That also let me finish a test I'd left open in the
+[earlier post](/devlog/2026-11-25-talktray-starts-voice): calling an assistant whose app
+isn't running. I closed everything but TalkTray and tried "hey Claude," "hey Codex," and
+"hey Grok." Each one opened its app and started a conversation. Grok Bot was the slow one.
+It took about eleven seconds, and TalkTray had to press the button twice.

@@ -1,0 +1,24 @@
+---
+title: yesterday's calendar on the today screen
+publishDate: 2026-12-20
+draft: false
+tags: [devlog, react, typescript]
+project: trav-focus
+---
+
+[Trav Focus](/projects/trav-focus) is the private dashboard I use for my todos and calendar,
+and I leave it open overnight. In the morning, I could be looking at yesterday's events under
+a heading that said **Today**.
+
+I'd already [fixed a similar problem with my todos](/devlog/2026-10-18-trav-focus-stays-in-sync).
+The calendar was different. It loaded my events when I opened the page and never checked
+whether the date had changed. As far as that tab knew, it was still yesterday.
+
+Now the Today screen loads the new day's events when the date changes.
+
+I had to be careful with the full Calendar screen, though. If I'm looking at a week three weeks
+from now when midnight passes, I don't want it jumping back to this week. So that screen stays
+where I left it.
+
+I tested it by moving the clock forward. The old code failed and the new code passes. It's
+running on my dashboard now, and the real test is leaving it open overnight.

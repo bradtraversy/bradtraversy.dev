@@ -6,21 +6,20 @@ tags: [devlog, typescript]
 project: rehearsium
 ---
 
-I can look at a transcript in [Rehearsium](/projects/rehearsium) and see
-exactly how long I paused. I also want to know if I ever got around to
-answering the question.
+[Rehearsium](/projects/rehearsium) is an app I'm building for practicing a conversation out
+loud, like a job interview, with an AI partner. Afterward it shows me a transcript and how
+long I paused. What it couldn't tell me was whether I'd answered the question.
 
-I added three checks for each kind of conversation. For a job interview,
-did I answer what the interviewer asked, get to the point in the first
-couple of sentences, and give a specific example from my own experience?
+So I added three checks for each kind of conversation. For a job interview, did I answer what
+I was asked, get to the point in the first couple of sentences, and give a real example?
 
-The model picks the weakest answer and explains why. Rehearsium checks
-each quote against the transcript and drops any it can't find.
+An AI model does the checking. It also picks my weakest answer and explains why, using quotes
+from what I said. AI can make up quotes, so Rehearsium looks for each one in the transcript
+and drops any it can't find.
 
-I tested it on two saved casual conversations. All seven quotes matched.
-It picked a weakest answer both times. It also said yes to all 21 checks,
-even when its own feedback said I'd missed a point.
+I tried it on two saved conversations. All seven quotes were real, and it picked a weakest
+answer both times. But it also said yes to all 21 checks, even when its own feedback said
+I'd missed a point.
 
-I changed the prompt to ask the model to make the checks agree with its
-feedback. I still need to see whether that helps. For now, I'd read the
-note next to the answer before putting much stock in those checkmarks.
+I've told the model to make the checks agree with its feedback, and I still need to see if
+that works. For now, I'd trust the written note over the checkmarks.

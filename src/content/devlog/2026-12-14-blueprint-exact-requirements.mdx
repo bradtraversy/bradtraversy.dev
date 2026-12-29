@@ -6,25 +6,23 @@ tags: [devlog, agent-workflow]
 project: ai-blueprint
 ---
 
-The agent wrote its own homepage tagline. Its feature spec said I
-hadn't supplied one.
+[AI Blueprint](/projects/ai-blueprint) is my workflow for building software with AI coding
+agents. You write down what you want, and it turns that into smaller plans the agent can
+work from.
 
-I went back to the original requirements document. The exact wording
-was sitting in a table, in the row for `/`. The word “tagline” never
-appeared in that row.
+On one build, the agent made up its own homepage tagline. Its plan for the page said I hadn't
+given it one.
 
-[AI Blueprint](/projects/ai-blueprint) had taken the requirements through
-a project plan, an overview and finally a feature spec. By the time the
-agent started building the homepage, the sentence was gone.
+I had. The exact wording was in my original requirements, in a table row for the homepage.
+But that document had been summarized into a project plan, then an overview, then a plan for
+the feature. Somewhere in those three steps, my sentence got dropped.
 
-I added a `Requirements source` line to the project plan. Point it at
-your original document and the agent opens that file when it writes a
-feature spec. It copies the relevant lines word for word.
+Now you can point the project plan at your original document. When the agent plans a
+feature, it opens that document and copies the lines it needs word for word.
 
-There's a similar problem with decisions you make halfway through a
-build. If I answer a question about tag limits while we're working on
-bookmarks, the agent building tags next week needs that answer too.
+Decisions you make during a build had a similar problem. Say you answer a question about tag
+limits while the agent is working on bookmarks. The agent that builds tags next week needs
+that answer too.
 
-Blueprint now saves those answers in `blueprint/context/decisions.md`.
-I tested that last part by starting a fresh session and checking that
-the answer made it into the next feature's spec.
+Blueprint now saves those answers in a file that later features read. I tested it by starting
+a fresh session, and the answer showed up in the next feature's plan.
