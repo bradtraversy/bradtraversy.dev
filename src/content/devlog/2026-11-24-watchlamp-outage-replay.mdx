@@ -1,28 +1,30 @@
 ---
-title: watchlamp saves pings through an outage
+title: what happens when watchlamp itself goes down?
 publishDate: 2026-11-24
 draft: false
 tags: [devlog, cloudflare, typescript]
 project: watchlamp
 ---
 
-[Watchlamp](/projects/watchlamp) can now keep incoming pings while its main
-application is unavailable. The ping Worker saves them in Cloudflare D1, and
-the app collects them before its next evaluation run.
+[Watchlamp](/projects/watchlamp) is an app I'm building to warn you when a scheduled job,
+like a nightly backup, stops running. Your job sends Watchlamp a ping each time it runs,
+and if one doesn't arrive, you get an alert.
 
-The important part is judging a replayed ping at its original time. A job
-that ran on schedule during the app's outage shouldn't produce a false alarm
-when the app returns. A job that really ran late still needs its Down and Up
-events, even if both are discovered afterward.
+That raises an awkward question. If Watchlamp is down when your backup finishes, it
+misses the ping. When it comes back, it would tell you a backup failed when it didn't.
 
-There's also an Unknown state. If Watchlamp can't safely decide whether a
-check is late or down, it says so rather than treating a problem with the
-monitor as proof that the job failed. Evaluation stays a little behind the
-Worker's clock so an in-flight ping isn't prematurely counted as missing.
+Now the pings have somewhere to wait. They already came in through a small separate
+program on Cloudflare, and that program now saves them. When Watchlamp comes back, it
+picks up what it missed.
 
-I watched the outage demo locally with the Worker in front of the app. The
-feature passed 498 unit tests and 46 browser tests, then deployed with the
-new Worker and database. Production checks confirmed the app was collecting
-saved pings, but I haven't deliberately caused a real production outage.
+It also uses the time each ping arrived, not the time it was picked up. A backup that
+ran on schedule during the outage counts as on time. One that really was late still
+gets reported.
+
+Sometimes Watchlamp can't be sure either way. In that case it marks the job as Unknown,
+because a problem with the monitor doesn't prove your job failed.
+
+I tested an outage on my own machine and watched the saved pings come through. The live
+site is collecting them too, but I haven't taken it down on purpose to try it there.
 
 Website: coming soon. Repo: coming soon.

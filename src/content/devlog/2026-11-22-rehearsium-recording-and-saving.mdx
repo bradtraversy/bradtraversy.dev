@@ -1,32 +1,29 @@
 ---
-title: rehearsium can record and save a rehearsal
+title: rehearsium saves your practice conversations
 publishDate: 2026-11-22
 draft: false
 tags: [devlog, typescript, react]
 project: rehearsium
 ---
 
-Rehearsium now saves the audio from a conversation rehearsal alongside a
-timeline of the partner's turns. That gives the later analysis a recording
-and a record of when the other person was speaking.
+[Rehearsium](/projects/rehearsium) is an app I'm building for practicing a
+conversation out loud, like a job interview, with an AI partner. The goal is to show
+you how you did afterward, including where you paused and which filler words you used.
+It can't do that if the conversation disappears when you hang up.
 
-I kept the live transcript limited to the partner's lines. My own words will
-come from a separate analysis pass, rather than adding another transcription
-model to the live conversation.
+So Rehearsium now saves a recording of your side, along with the times your partner
+was talking. With both, it can tell a long pause in your answer from a moment when you
+were just listening.
 
-The saving flow has to survive less tidy endings too: a dropped connection,
-the time limit, an upload failure, or leaving before the save finishes.
-An empty recording gets its own message. Reloading before an unsaved recording
-has been stored still loses that in-memory recording, so the page warns before
-navigation instead of pretending the audio is already safe.
+Saving is easy when everything goes well. I spent more time on the times it doesn't:
+the connection drops, you hit the time limit, the upload fails, or you try to leave
+before it's done. If you try to leave with an unsaved recording, the page warns you
+first, because reloading would lose it.
 
-I checked a real conversation in Patient mode. The decoded recording length
-matched the saved record within a tenth of a second, and the partner's turns
-fell inside the silences in my recording. Upload checks also confirmed that
-a file over the size limit is refused without leaving a partial file.
+I tested it with a real conversation. The saved recording was the right length, and my
+partner's turns lined up with the gaps in my speech. That was in Patient mode, which
+gives you extra time to think. The other modes still need the same test.
 
-That hands-on check covered Patient mode. Natural, Manual, changing modes
-midway, and a system-muted microphone still needed their own checks at this
-point. Recording and saving are merged; the finished product isn't released.
+The feedback itself comes next.
 
 Website: coming soon. Repo: coming soon.

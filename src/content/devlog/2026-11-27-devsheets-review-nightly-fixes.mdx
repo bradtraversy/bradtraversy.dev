@@ -1,13 +1,23 @@
 ---
-title: devsheets gets a review step for nightly fixes
+title: the devsheets agent can fix things, but i still approve them
 publishDate: 2026-11-27
 draft: false
 tags: [devlog, agents, agent-workflow]
 project: devsheets
 ---
 
-The [DevSheets](/projects/devsheets) nightly validation now applies fixes to the development database, with a snapshot saved before each change. I can review the differences, restore the previous version, or approve a sheet for publication.
+An AI agent now [checks a few of my DevSheets every night](/devlog/2026-11-27-devsheets-nightly-validation)
+against the current documentation. [DevSheets](/projects/devsheets) is my free
+collection of cheat sheets for developers. At first the agent could only write a report,
+so every correction was still a separate job.
 
-I tested it on MongoDB: nine fixes applied, and a full database comparison confirmed that only the intended items changed. Restoring brought the sheet back to its original state.
+Now it can make the fixes itself, but only in my private copy of the site. Before it
+changes a sheet, it saves the old version. I get a page that shows what changed and why,
+and I can approve the new version or put the old one back.
 
-There's also a development-only review page showing unpublished changes and the reasoning behind them. The nightly job can prepare corrections, but publishing to the live site still needs my approval.
+I tried it on the MongoDB sheet. The agent made nine fixes, and I compared the whole
+database to confirm it hadn't touched anything else. Then I restored the old version, and
+the sheet went back to exactly how it was.
+
+Nothing reaches the live site until I approve it. The agent does the slow part, and I
+make the final call.

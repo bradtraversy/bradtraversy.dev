@@ -1,32 +1,30 @@
 ---
-title: rehearsium analyzes a conversation after it ends
+title: teaching rehearsium what counts as a pause
 publishDate: 2026-11-24
 draft: false
 tags: [devlog, typescript, nodejs]
 project: rehearsium
 ---
 
-Rehearsium now runs its analysis after a conversation has been saved. It
-transcribes the recording, measures the answers, and shows progress or a
-retryable failure. The recording stays saved if analysis fails.
+[Rehearsium](/projects/rehearsium) is an app I'm building for practicing a conversation
+out loud with an AI partner. It could already save the conversation. Now it goes back
+through the recording when you're done, writes out what you said, and measures your
+answers.
 
-The tricky part is deciding what a pause means. Pressing Pause in the app
-shouldn't count as hesitating during an answer. Speech on either side of
-that deliberate break needs to be measured separately, without creating
-a false long pause where the recording joins.
+Finding pauses sounds simple: look for silence. But not all silence means you were
+stuck. If you press Pause in the middle of an answer to get a drink, that shouldn't
+count as hesitating. Rehearsium now measures the speech before and after that break
+separately, so it doesn't invent a long pause where the two parts meet.
 
-Word timestamps need care too. In one run, the transcription stretched
-"yeah" backward across several seconds of silence. Using the word's end
-time placed it more accurately for this measurement than its start time.
+The transcript caused trouble too. It says when each word starts and ends, and it isn't
+always right. In one conversation, it had me saying "yeah" for several seconds when
+most of that was silence. The end of the word was much more accurate than the start, so
+that's what I use to place it.
 
-I checked three real conversations: Natural mode, Patient mode with long
-pauses, and Patient mode with Pause pressed mid-sentence. The pause-and-resume
-run kept one answer and didn't invent a long pause at the join. Reanalyzing
-also left the existing word data untouched.
+I tried this on three real conversations, including one where I pressed Pause in the
+middle of a sentence. It came back as one answer with no made-up pause.
 
-The verification suite passed 738 tests. That doesn't establish general
-filler-word accuracy across speakers or prove a near-100-minute conversation.
-The results page is later work; this slice gets the saved conversation
-through analysis and makes a failure recoverable.
+If the analysis fails, your recording is still saved and you can try again. There isn't
+a page to show you the results yet, so that's still to come.
 
 Website: coming soon. Repo: coming soon.
