@@ -1,0 +1,31 @@
+---
+title: why a finished job went back in the queue
+publishDate: 2026-12-23
+draft: false
+tags: [devlog, nodejs, postmortem]
+project: channelworthy
+---
+
+A background job in [Channelworthy](/projects/channelworthy) could finish
+all its work and still end up right back in line to do it again.
+
+Channelworthy helps YouTube creators decide which sponsorship pitches
+to reply to. When you forward an email, one of the jobs that runs in
+the background pulls details like the budget and deadlines out of the
+message.
+
+I use Postgres, the app's database, to keep track of which jobs still
+need doing. A job can do most of its work without a database connection.
+It needs one at the very end to say it's done.
+
+The job would give up after 10 seconds of waiting for a connection.
+When a job finished during a 14-second interruption,
+there was no record that the job had finished. Back in the queue it went.
+
+I gave background jobs up to a minute to get a connection. I kept the
+shorter wait for web pages because there's a person waiting on the
+other end.
+
+There's a test now that cuts off access to Postgres for 25 seconds
+while a job is running. When the connection comes back, the job reports
+that it's done. It only runs once.

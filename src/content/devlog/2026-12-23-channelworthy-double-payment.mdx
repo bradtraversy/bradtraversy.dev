@@ -1,0 +1,27 @@
+---
+title: how a $1,000 payment could show up as $2,000
+publishDate: 2026-12-23
+draft: false
+tags: [devlog, typescript, react]
+project: channelworthy
+---
+
+[Channelworthy](/projects/channelworthy) is an app I'm building to help
+YouTube creators manage sponsorship deals and keep track of what they've
+been paid.
+
+Say I sent a brand a $1,000 invoice through the app and the money just
+hit my bank account. I move the deal to **Paid**, pick the invoice and
+confirm the money came in. Then I get a blank form asking how much I got
+paid.
+
+If I type in $1,000 and save it, my earnings for that deal jump to $2,000.
+
+Confirming the invoice had already recorded the payment. The window stayed
+open, though, and now there were no unpaid invoices left. So it showed
+the form I built for people who do their invoicing somewhere else.
+
+I fixed it so the window closes as soon as the payment is saved. If I
+start from **Record a payment** instead, the app asks whether the money
+is for an open invoice or something else. If I pick the invoice,
+I can mark it paid without entering the same $1,000 again.
