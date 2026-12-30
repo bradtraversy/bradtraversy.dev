@@ -42,7 +42,35 @@ newsletter signup needs a buttondown api key in `.env`:
 BUTTONDOWN_API_KEY=...
 ```
 
-without it, the form returns `500` but everything else works.
+without it, signup returns a friendly unavailable response.
+
+## email updates
+
+`/subscribe` and the homepage let readers choose articles, projects and tools,
+devlogs, or any mix. The navigation, listing pages, and content pages link to signup.
+Buttondown sends its normal confirmation email; no confirmation is bypassed.
+
+New subscribers store `updates_version: "1"` plus `articles`, `projects_tools`
+and `devlogs`, each `"yes"` or `"no"`, in Buttondown metadata. Metadata and segmentation
+require a Buttondown plan that supports those features. An existing address
+is never overwritten or resubscribed by this public form. Existing subscribers
+can contact Brad to change their preferences in Buttondown.
+
+The weekly draft command filters recipients to topics with content and uses
+Buttondown's Django conditionals to show only their selected sections. Readers
+without `updates_version` keep getting every section. Quiet weeks produce no
+draft. Future-dated content is excluded.
+
+```sh
+pnpm test
+pnpm draft-newsletter --dry-run  # local preview, including recipient filters
+pnpm draft-newsletter           # creates a Buttondown draft; requires approval
+```
+
+Draft creation never sends or schedules an email. Review the recipient filters
+and Buttondown subscriber previews before sending. Provider acceptance and real
+confirmation/delivery need a separately approved live test; local tests mock
+the provider and do not add subscribers or send mail.
 
 the `/github` page refreshes its stats at build time with a read-only github token:
 

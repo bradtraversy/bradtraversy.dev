@@ -12,6 +12,7 @@
 
 import { readdir, readFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const SITE_URL = 'https://bradtraversy.dev';
 const ROOT = resolve(process.cwd(), 'src/content');
@@ -23,12 +24,7 @@ const DAYS = daysArg ? parseInt(daysArg.split('=')[1], 10) : 7;
 const cutoff = new Date(Date.now() - DAYS * 24 * 60 * 60 * 1000);
 
 const API_KEY = process.env.BUTTONDOWN_API_KEY;
-if (!API_KEY && !dryRun) {
-  console.error('error: BUTTONDOWN_API_KEY not set. use --dry-run to preview without posting.');
-  process.exit(1);
-}
-
-// Minimal YAML frontmatter parser — enough for the keys we use.
+// Minimal YAML frontmatter parser - enough for the keys we use.
 function parseFrontmatter(text) {
   const m = text.match(/^---\n([\s\S]*?)\n---/);
   if (!m) return null;
@@ -62,74 +58,45 @@ async function readCollection(dir) {
   return entries;
 }
 
-const isRecent = (d) => d && new Date(d) >= cutoff;
+const isRecent = (d) => d && new Date(d) >= cutoff && new Date(d) <= new Date();
 const byDateDesc = (a, b) => new Date(b.publishDate) - new Date(a.publishDate);
 
-function buildSubject({ articles, projects, tools, devlog }) {
-  const parts = [];
-  if (articles.length) parts.push(`${articles.length} new article${articles.length > 1 ? 's' : ''}`);
-  if (projects.length) parts.push(`${projects.length} project update${projects.length > 1 ? 's' : ''}`);
-  if (tools.length) parts.push(`${tools.length} new tool${tools.length > 1 ? 's' : ''}`);
-  if (devlog.length && parts.length < 2)
-    parts.push(`${devlog.length} devlog entr${devlog.length > 1 ? 'ies' : 'y'}`);
-  return parts.length
-    ? `this week from the lab — ${parts.slice(0, 2).join(', ')}`
-    : 'this week from the lab';
-}
+export function buildWeeklyDraft({ articles, projects, tools, devlog }) {
+  const filters = [];
+  const lines = ['hey,', '', 'your weekly updates from bradtraversy.dev.', ''];
+  const section = (condition, heading, entries, render) => {
+    if (!entries.length) return;
+    lines.push(`{% if ${condition} %}`, '', `## ${heading}`, '');
+    for (const entry of entries) lines.push(...render(entry), '');
+    lines.push('{% endif %}', '');
+  };
+  const legacy = 'not subscriber.metadata.updates_version';
+  section(`${legacy} or subscriber.metadata.articles == "yes"`, 'new articles', articles, (entry) => [entry.title, ...(entry.dek ? [entry.dek] : []), `${SITE_URL}/articles/${entry.slug}`]);
+  const releases = `${legacy} or subscriber.metadata.projects_tools == "yes"`;
+  section(releases, 'new projects', projects, (entry) => [`${entry.name}: ${entry.tagline ?? ''}`, `${SITE_URL}/projects/${entry.slug}`]);
+  section(releases, 'new tools', tools, (entry) => [`${entry.name}: ${entry.tagline ?? ''}`, `${SITE_URL}/tools/${entry.slug}`]);
+  section(`${legacy} or subscriber.metadata.devlogs == "yes"`, 'devlogs', devlog, (entry) => [`- ${entry.title}`, `${SITE_URL}/devlog/${entry.slug}`]);
 
-function buildBody({ articles, projects, tools, devlog }) {
-  const lines = ['hey —', '', 'quick weekly digest from bradtraversy.dev.', ''];
+  if (articles.length) filters.push({ field: 'subscriber.metadata.articles', operator: 'equals', value: 'yes' });
+  if (projects.length || tools.length) filters.push({ field: 'subscriber.metadata.projects_tools', operator: 'equals', value: 'yes' });
+  if (devlog.length) filters.push({ field: 'subscriber.metadata.devlogs', operator: 'equals', value: 'yes' });
+  if (articles.length || projects.length || tools.length || devlog.length) {
+    filters.push({ field: 'subscriber.metadata.updates_version', operator: 'is_empty', value: '' });
+  } else return null;
 
-  if (articles.length) {
-    lines.push('## new articles', '');
-    for (const a of articles) {
-      lines.push(`→ ${a.title}`);
-      if (a.dek) lines.push(a.dek);
-      lines.push(`${SITE_URL}/articles/${a.slug}`, '');
-    }
-  }
-
-  if (projects.length) {
-    lines.push('## project updates', '');
-    for (const p of projects) {
-      lines.push(`→ ${p.name} — ${p.tagline ?? ''}`.trimEnd());
-      lines.push(`${SITE_URL}/projects/${p.slug}`, '');
-    }
-  }
-
-  if (tools.length) {
-    lines.push('## new tools', '');
-    for (const t of tools) {
-      lines.push(`→ ${t.name} — ${t.tagline ?? ''}`.trimEnd());
-      lines.push(`${SITE_URL}/tools/${t.slug}`, '');
-    }
-  }
-
-  if (devlog.length) {
-    lines.push('## devlog', '');
-    for (const d of devlog.slice(0, 5)) {
-      lines.push(`- ${d.title} — ${SITE_URL}/devlog/${d.slug}`);
-    }
-    if (devlog.length > 5) lines.push('', `full stream → ${SITE_URL}/devlog`);
-    lines.push('');
-  }
-
-  const empty = !articles.length && !projects.length && !tools.length && !devlog.length;
-  if (empty) {
-    lines.push(
-      'quiet week on the public side. nothing new shipped, but the lab is still moving.',
-      '',
-      `see what's actively in progress → ${SITE_URL}/now`,
-      ''
-    );
-  }
-
-  lines.push("that's it. see you next sunday.", '', '— brad');
-  return lines.join('\n');
+  lines.push("that's it for this week.", '', 'brad');
+  return {
+    subject: 'this week from the lab',
+    body: lines.join('\n'),
+    filters: { predicate: 'or', groups: [], filters },
+    status: 'draft',
+  };
 }
 
 async function main() {
-  console.log(`scanning content for the last ${DAYS} days (since ${cutoff.toISOString().slice(0, 10)})…`);
+  if (!API_KEY && !dryRun) throw new Error('BUTTONDOWN_API_KEY is required. Use --dry-run to preview locally.');
+  if (!Number.isInteger(DAYS) || DAYS < 1 || DAYS > 365) throw new Error('--days must be between 1 and 365.');
+  console.log(`scanning content for the last ${DAYS} days (since ${cutoff.toISOString().slice(0, 10)})...`);
 
   const [articles, projects, tools, devlog] = await Promise.all([
     readCollection('articles'),
@@ -150,32 +117,34 @@ async function main() {
       `${recent.tools.length} tools · ${recent.devlog.length} devlog entries`
   );
 
-  const subject = buildSubject(recent);
-  const body = buildBody(recent);
-
+  const draft = buildWeeklyDraft(recent);
+  if (!draft) {
+    console.log('No new content. No draft created.');
+    return;
+  }
   console.log('\n--- preview ---');
-  console.log(`SUBJECT: ${subject}\n`);
-  console.log(body);
+  console.log(`SUBJECT: ${draft.subject}\n`);
+  console.log(draft.body);
+  console.log('AUDIENCE:', JSON.stringify(draft.filters));
   console.log('--- end preview ---\n');
-
   if (dryRun) {
-    console.log('dry run — not posting.');
+    console.log('Dry run. Nothing posted.');
     return;
   }
 
-  console.log('posting as draft to buttondown…');
-  const res = await fetch('https://api.buttondown.email/v1/emails', {
+  console.log('posting as draft to buttondown...');
+  const res = await fetch('https://api.buttondown.com/v1/emails', {
     method: 'POST',
     headers: {
       Authorization: `Token ${API_KEY}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ subject, body, status: 'draft' }),
+    body: JSON.stringify(draft),
+    signal: AbortSignal.timeout(15_000),
   });
 
   if (!res.ok) {
-    const errText = await res.text();
-    console.error(`buttondown api ${res.status}:\n${errText}`);
+    console.error(`Buttondown API returned ${res.status}. No email was sent.`);
     process.exit(1);
   }
 
@@ -184,7 +153,9 @@ async function main() {
   console.log(`review at: https://buttondown.com/emails/${data.id}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

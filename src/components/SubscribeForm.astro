@@ -1,0 +1,81 @@
+---
+interface Props { id?: string }
+const { id = 'email-updates' } = Astro.props;
+---
+<section class="signup" aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`}>get email updates</h2>
+  <p>articles, new projects and tools, and build notes. choose what lands in your inbox.</p>
+  <form action="/api/subscribe" method="POST" data-updates-form>
+    <input type="hidden" name="choose_topics" value="1" />
+    <fieldset>
+      <legend>what would you like to follow?</legend>
+      <div class="signup-topics">
+        <label><input type="checkbox" name="topics" value="articles" checked /><span><strong>articles</strong><small>longer write-ups and how-tos</small></span></label>
+        <label><input type="checkbox" name="topics" value="projects-tools" checked /><span><strong>projects &amp; tools</strong><small>new releases and things you can use</small></span></label>
+        <label><input type="checkbox" name="topics" value="devlogs" checked /><span><strong>devlogs</strong><small>what i'm building, fixing, and learning</small></span></label>
+      </div>
+    </fieldset>
+    <label class="email-label" for={`${id}-email`}>email address</label>
+    <div class="subscribe-row">
+      <input id={`${id}-email`} type="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required />
+      <button type="submit">sign me up</button>
+    </div>
+    <p class="signup-note">weekly roundups for the topics you choose. unsubscribe any time.</p>
+    <p class="signup-feedback" data-updates-feedback role="status" aria-live="polite" hidden></p>
+  </form>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-updates-form]').forEach((form) => {
+    const feedback = form.querySelector<HTMLElement>('[data-updates-feedback]')!;
+    const choices = [...form.querySelectorAll<HTMLInputElement>('[name="topics"]')];
+    const validate = () => {
+      choices[0].setCustomValidity(choices.some((input) => input.checked) ? '' : 'Choose at least one topic.');
+    };
+    choices.forEach((input) => input.addEventListener('change', validate));
+    validate();
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      validate();
+      if (!form.reportValidity()) return;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      if (button.disabled) return;
+      button.disabled = true;
+      button.textContent = 'signing up';
+      feedback.hidden = true;
+      feedback.classList.remove('error');
+      try {
+        const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const result = await response.json() as { ok?: boolean; error?: string };
+        if (!response.ok || !result.ok) throw new Error(result.error ?? 'Signup failed. Please try again.');
+        feedback.textContent = 'Check your inbox to confirm a new subscription. Already subscribed? Your current preferences are unchanged.';
+      } catch (error) {
+        feedback.textContent = error instanceof Error ? error.message : 'Signup failed. Please try again.';
+        feedback.classList.add('error');
+      } finally {
+        feedback.hidden = false;
+        button.disabled = false;
+        button.textContent = 'sign me up';
+      }
+    });
+  });
+</script>
+
+<style>
+  .signup { margin: 28px 0 40px; padding: 24px; border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 6px; background: var(--bg-2); }
+  h2 { font-size: 21px; font-weight: 600; color: var(--accent); margin: 0 0 10px; }
+  p { color: var(--fg-muted); font-size: 13px; line-height: 1.7; max-width: 70ch; margin: 0 0 20px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+  legend, .email-label { display: block; font-size: 12px; color: var(--fg); margin-bottom: 10px; }
+  .signup-topics { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+  .signup-topics label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+  input[type="checkbox"] { accent-color: var(--accent); margin-top: 4px; width: 17px; height: 17px; flex-shrink: 0; }
+  strong { display: block; font-size: 13px; font-weight: 600; }
+  small { display: block; font-size: 11px; color: var(--fg-muted); line-height: 1.7; }
+  .subscribe-row { max-width: 580px; }
+  .signup-note { margin: 12px 0 0; font-size: 11px; }
+  .signup-feedback { margin: 16px 0 0; color: var(--green); }
+  .signup-feedback.error { color: var(--red); }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  @media (max-width: 600px) { .signup { padding: 18px; } .signup-topics { flex-direction: column; } }
+</style>

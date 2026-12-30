@@ -99,8 +99,8 @@ Pulled from `Open Questions.md` Resolved section. Don't propose alternatives wit
 ## Subscribe endpoint contract
 
 `POST /api/subscribe` (Astro endpoint, server-side):
-- Accepts `{ email: string }`
-- Calls Buttondown API with `BUTTONDOWN_API_KEY`
+- Accepts `{ email: string, topics?: ('articles' | 'projects-tools' | 'devlogs')[] }`. No `topics` means all of them; an empty list is rejected
+- Calls Buttondown API with `BUTTONDOWN_API_KEY` and saves the topics as subscriber metadata. Never changes an existing subscriber
 - Returns `{ ok: true }` or `{ ok: false, error: string }`
 - No client JS required for the basic case; progressive enhancement adds inline confirmation
 

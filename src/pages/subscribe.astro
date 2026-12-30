@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
+---
+
+<BaseLayout title="email updates - brad traversy" description="sign up for articles, new projects and tools, or devlogs." pageTitle="subscribe.md" currentSection="subscribe">
+  <section class="section">
+    <h1 class="h1"><span class="hash"># </span>follow the lab</h1>
+    <p class="lede">hear when i ship something new, or follow the work that gets it there.</p>
+  </section>
+  <SubscribeForm />
+  <p class="comment-prose">already subscribed? <a href="mailto:traversymedia@gmail.com" class="link">email me</a> to change what you receive.</p>
+</BaseLayout>

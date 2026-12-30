@@ -5,7 +5,7 @@ import { Icon } from 'astro-icon/components';
 import Analytics from '@vercel/analytics/astro';
 import { sortProjectsForDisplay } from '../data/project-order';
 
-type Section = 'home' | 'articles' | 'devlog' | 'projects' | 'tools' | 'now' | 'about' | 'github' | 'subscribed' | 'legal';
+type Section = 'home' | 'articles' | 'devlog' | 'projects' | 'tools' | 'now' | 'about' | 'github' | 'subscribed' | 'subscribe' | 'legal';
 
 interface Props {
   title: string;
@@ -43,6 +43,7 @@ const navItems: Array<{ label: string; href: string; section: Section }> = [
   { label: 'articles', href: '/articles', section: 'articles' },
   { label: 'now', href: '/now', section: 'now' },
   { label: 'about', href: '/about', section: 'about' },
+  { label: 'email updates', href: '/subscribe', section: 'subscribe' },
 ];
 
 const tabs: Array<{ label: string; href: string; section: Section; kind: 'md' | 'folder' }> = [
@@ -106,6 +107,7 @@ const searchIndex: SearchEntry[] = [
     { kind: 'page', title: 'articles', url: '/articles', hint: 'all articles' },
     { kind: 'page', title: 'now', url: '/now', hint: 'currently working on' },
     { kind: 'page', title: 'about', url: '/about', hint: 'about brad' },
+    { kind: 'page', title: 'get email updates', url: '/subscribe', hint: 'articles, projects, tools, and devlogs' },
   ] satisfies SearchEntry[]),
 ].sort((a, b) => (b.date ?? 0) - (a.date ?? 0));
 ---
@@ -175,6 +177,7 @@ const searchIndex: SearchEntry[] = [
             navItems.map((item) => (
               <a
                 href={item.href}
+                class:list={{ 'updates-nav': item.section === 'subscribe' }}
                 aria-current={item.section === currentSection ? 'page' : undefined}
               >
                 {item.label}
@@ -356,6 +359,9 @@ const searchIndex: SearchEntry[] = [
                 &nbsp;about.md
               </a>
             </li>
+            <li class:list={['indent-2', { active: currentSection === 'subscribe' }]}>
+              <a href="/subscribe"><span class="chev"></span><span class="ico-md">●</span>&nbsp;email updates</a>
+            </li>
             <li class="indent-2">
               <span class="chev"></span>
               <span class="ico-json">{`{}`}</span>
@@ -371,6 +377,13 @@ const searchIndex: SearchEntry[] = [
           </div>
           <div class="content">
             <slot />
+            {/^\/(articles|devlog|projects|tools)\/.+/.test(Astro.url.pathname) && (
+              <section class="section follow-updates">
+                <h2 class="h2">follow what ships next</h2>
+                <p>choose articles, project and tool releases, or devlogs.</p>
+                <a class="link" href="/subscribe">get email updates</a>
+              </section>
+            )}
           </div>
         </div>
       </div>

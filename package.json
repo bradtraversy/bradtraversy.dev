@@ -6,6 +6,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts tests/*.test.js",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
