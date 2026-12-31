@@ -62,35 +62,21 @@ const isRecent = (d) => d && new Date(d) >= cutoff && new Date(d) <= new Date();
 const byDateDesc = (a, b) => new Date(b.publishDate) - new Date(a.publishDate);
 
 export function buildWeeklyDraft({ articles, projects, tools, devlog }) {
-  const filters = [];
-  const lines = ['hey,', '', 'your weekly updates from bradtraversy.dev.', ''];
-  const section = (condition, heading, entries, render) => {
-    if (!entries.length) return;
-    lines.push(`{% if ${condition} %}`, '', `## ${heading}`, '');
-    for (const entry of entries) lines.push(...render(entry), '');
-    lines.push('{% endif %}', '');
-  };
-  const legacy = 'not subscriber.metadata.updates_version';
-  section(`${legacy} or subscriber.metadata.articles == "yes"`, 'new articles', articles, (entry) => [entry.title, ...(entry.dek ? [entry.dek] : []), `${SITE_URL}/articles/${entry.slug}`]);
-  const releases = `${legacy} or subscriber.metadata.projects_tools == "yes"`;
-  section(releases, 'new projects', projects, (entry) => [`${entry.name}: ${entry.tagline ?? ''}`, `${SITE_URL}/projects/${entry.slug}`]);
-  section(releases, 'new tools', tools, (entry) => [`${entry.name}: ${entry.tagline ?? ''}`, `${SITE_URL}/tools/${entry.slug}`]);
-  section(`${legacy} or subscriber.metadata.devlogs == "yes"`, 'devlogs', devlog, (entry) => [`- ${entry.title}`, `${SITE_URL}/devlog/${entry.slug}`]);
+  if (![articles, projects, tools, devlog].some((entries) => entries.length)) return null;
 
-  if (articles.length) filters.push({ field: 'subscriber.metadata.articles', operator: 'equals', value: 'yes' });
-  if (projects.length || tools.length) filters.push({ field: 'subscriber.metadata.projects_tools', operator: 'equals', value: 'yes' });
-  if (devlog.length) filters.push({ field: 'subscriber.metadata.devlogs', operator: 'equals', value: 'yes' });
-  if (articles.length || projects.length || tools.length || devlog.length) {
-    filters.push({ field: 'subscriber.metadata.updates_version', operator: 'is_empty', value: '' });
-  } else return null;
+  const lines = ['hey,', '', 'your weekly updates from bradtraversy.dev.', ''];
+  const section = (heading, entries, render) => {
+    if (!entries.length) return;
+    lines.push(`## ${heading}`, '');
+    for (const entry of entries) lines.push(...render(entry), '');
+  };
+  section('new articles', articles, (entry) => [entry.title, ...(entry.dek ? [entry.dek] : []), `${SITE_URL}/articles/${entry.slug}`]);
+  section('new projects', projects, (entry) => [`${entry.name}: ${entry.tagline ?? ''}`, `${SITE_URL}/projects/${entry.slug}`]);
+  section('new tools', tools, (entry) => [`${entry.name}: ${entry.tagline ?? ''}`, `${SITE_URL}/tools/${entry.slug}`]);
+  section('devlogs', devlog, (entry) => [`- ${entry.title}`, `${SITE_URL}/devlog/${entry.slug}`]);
 
   lines.push("that's it for this week.", '', 'brad');
-  return {
-    subject: 'this week from the lab',
-    body: lines.join('\n'),
-    filters: { predicate: 'or', groups: [], filters },
-    status: 'draft',
-  };
+  return { subject: 'this week from the lab', body: lines.join('\n'), status: 'draft' };
 }
 
 async function main() {
@@ -125,7 +111,6 @@ async function main() {
   console.log('\n--- preview ---');
   console.log(`SUBJECT: ${draft.subject}\n`);
   console.log(draft.body);
-  console.log('AUDIENCE:', JSON.stringify(draft.filters));
   console.log('--- end preview ---\n');
   if (dryRun) {
     console.log('Dry run. Nothing posted.');
