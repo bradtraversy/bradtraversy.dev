@@ -8,7 +8,8 @@
 //   pnpm draft-newsletter --days=14           # custom window
 //   pnpm draft-newsletter --dry-run           # preview only, no API call
 //
-// Env: BUTTONDOWN_API_KEY (required unless --dry-run).
+// Env: BUTTONDOWN_DRAFTS_API_KEY (required unless --dry-run), read from .env.
+// Separate from the site's signup key: write access to emails, no sending access.
 
 import { readdir, readFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
@@ -23,7 +24,7 @@ const daysArg = args.find((a) => a.startsWith('--days='));
 const DAYS = daysArg ? parseInt(daysArg.split('=')[1], 10) : 7;
 const cutoff = new Date(Date.now() - DAYS * 24 * 60 * 60 * 1000);
 
-const API_KEY = process.env.BUTTONDOWN_API_KEY;
+const API_KEY = process.env.BUTTONDOWN_DRAFTS_API_KEY;
 // Minimal YAML frontmatter parser - enough for the keys we use.
 function parseFrontmatter(text) {
   const m = text.match(/^---\n([\s\S]*?)\n---/);
@@ -79,8 +80,26 @@ export function buildWeeklyDraft({ articles, projects, tools, devlog }) {
   return { subject: 'this week from the lab', body: lines.join('\n'), status: 'draft' };
 }
 
+export async function postDraft(draft, apiKey, send = fetch) {
+  const res = await send('https://api.buttondown.com/v1/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Token ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(draft),
+    signal: AbortSignal.timeout(15_000),
+  });
+
+  if (res.status === 403) {
+    throw new Error('Buttondown refused the key (403). It needs write access to emails. No draft was created.');
+  }
+  if (!res.ok) throw new Error(`Buttondown API returned ${res.status}. No email was sent.`);
+  return res.json();
+}
+
 async function main() {
-  if (!API_KEY && !dryRun) throw new Error('BUTTONDOWN_API_KEY is required. Use --dry-run to preview locally.');
+  if (!API_KEY && !dryRun) throw new Error('BUTTONDOWN_DRAFTS_API_KEY is required. Add it to .env, or use --dry-run to preview locally.');
   if (!Number.isInteger(DAYS) || DAYS < 1 || DAYS > 365) throw new Error('--days must be between 1 and 365.');
   console.log(`scanning content for the last ${DAYS} days (since ${cutoff.toISOString().slice(0, 10)})...`);
 
@@ -118,22 +137,7 @@ async function main() {
   }
 
   console.log('posting as draft to buttondown...');
-  const res = await fetch('https://api.buttondown.com/v1/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Token ${API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(draft),
-    signal: AbortSignal.timeout(15_000),
-  });
-
-  if (!res.ok) {
-    console.error(`Buttondown API returned ${res.status}. No email was sent.`);
-    process.exit(1);
-  }
-
-  const data = await res.json();
+  const data = await postDraft(draft, API_KEY);
   console.log(`\n✓ draft created (id: ${data.id})`);
   console.log(`review at: https://buttondown.com/emails/${data.id}`);
 }

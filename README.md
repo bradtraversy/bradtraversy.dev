@@ -59,6 +59,15 @@ pnpm draft-newsletter --dry-run  # local preview
 pnpm draft-newsletter           # creates a Buttondown draft; requires approval
 ```
 
+The draft command reads its own key from `.env`:
+
+```
+BUTTONDOWN_DRAFTS_API_KEY=...
+```
+
+Give that key write access to emails and no sending access. Keep it out of
+Vercel, because the site doesn't use it.
+
 Draft creation never sends or schedules an email. Local tests mock Buttondown
 and don't add subscribers or send mail.
 
