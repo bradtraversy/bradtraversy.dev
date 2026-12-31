@@ -42,7 +42,25 @@ newsletter signup needs a buttondown api key in `.env`:
 BUTTONDOWN_API_KEY=...
 ```
 
-without it, the form returns `500` but everything else works.
+without it, signup returns a friendly unavailable response.
+
+## email updates
+
+The homepage and `/subscribe` have one signup for everything: articles,
+projects, tools and devlogs. The navigation, listing pages and content pages
+link to it. Buttondown sends its normal confirmation email.
+
+The weekly draft command collects what was published in the last 7 days. Quiet
+weeks produce no draft, and future-dated content is left out.
+
+```sh
+pnpm test
+pnpm draft-newsletter --dry-run  # local preview
+pnpm draft-newsletter           # creates a Buttondown draft; requires approval
+```
+
+Draft creation never sends or schedules an email. Local tests mock Buttondown
+and don't add subscribers or send mail.
 
 the `/github` page refreshes its stats at build time with a read-only github token:
 

@@ -1384,3 +1384,8 @@ a.ico {
     font-size: 20px;
   }
 }
+
+.updates-link { margin-top: 16px; font-size: 13px; }
+.menu a.updates-nav { color: var(--accent); }
+.follow-updates { border-top: 1px solid var(--border-strong); padding-top: 28px; }
+.follow-updates p { color: var(--fg-muted); font-size: 13px; margin: 12px 0; }
