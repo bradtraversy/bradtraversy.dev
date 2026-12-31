@@ -48,8 +48,6 @@ const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
     </p>
   </section>
 
-  <SubscribeForm />
-
   <!-- CURRENTLY BUILDING (projects) -->
   {
     currentlyBuilding.length > 0 && (
@@ -167,6 +165,8 @@ const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
       </section>
     )
   }
+
+  <SubscribeForm />
 
   <div class="comment" style="margin-top: 24px;">
     // EOF home.md<span class="cursor"></span>
