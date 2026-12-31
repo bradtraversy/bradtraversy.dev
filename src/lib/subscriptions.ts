@@ -4,7 +4,7 @@ export function createSubscribeHandler(apiKey: string | undefined, send: typeof 
       || (request.headers.get('content-type') ?? '').includes('application/json');
     const reply = (ok: boolean, error?: string, status = 200) => {
       if (wantsJson) return Response.json({ ok, ...(error ? { error } : {}) }, { status });
-      if (ok) return new Response(null, { status: 303, headers: { Location: '/subscribed' } });
+      if (ok) return new Response(null, { status: 303, headers: { Location: '/check-your-inbox' } });
       // All error text is supplied here, never copied from a provider response or request.
       return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>email updates</title><main><h1>check your signup</h1><p>${error}</p><a href="/subscribe">back to signup</a></main></html>`, {
         status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },

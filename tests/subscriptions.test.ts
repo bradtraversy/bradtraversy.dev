@@ -17,7 +17,7 @@ test('sends Buttondown only the trimmed email, from JSON or a normal HTML form',
   const form = new FormData(); form.set('email', 'b@example.com');
   const response = await handler(new Request('https://example.com/api/subscribe', { method: 'POST', body: form }));
   assert.equal(response.status, 303);
-  assert.equal(response.headers.get('Location'), '/subscribed');
+  assert.equal(response.headers.get('Location'), '/check-your-inbox');
   assert.deepEqual(payloads, [{ email_address: 'a@example.com' }, { email_address: 'b@example.com' }]);
 });
 
